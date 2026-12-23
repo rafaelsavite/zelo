@@ -14,6 +14,7 @@ button{font:inherit;font-size:15px;border:0;border-radius:14px;padding:6px 12px;
 /* visual dev */
 .dev #fala{background:#1B1422;color:#FFF4DC;border:2px solid #FFC02E}.dev #fala::after{border-top-color:#FFC02E;bottom:-11px}
 .dev button{background:#FFC02E;color:#1B1422}.dev button:hover{background:#FFD84A}
+.contando #fala{visibility:hidden}
 .contorno{display:none}.dev .contorno{display:block}
 </style></head><body>
 <div id="bola"><svg viewBox="-45 -45 90 90"><defs><clipPath id="c"><circle r="26"/></clipPath></defs><circle r="42" fill="transparent"/>
@@ -37,8 +38,16 @@ const vida=new Vida({...c0,evento:(n,a,b)=>{
   if(n==='anim')robo.anim(a,b);else if(n==='fala')zelo.fala(a);else if(n==='parou')guardar();
   else if(n==='bola'){bola.style.display=a?'block':'none';zelo.temBola(a)}}});
 
-vestir(c0.roupa);setInterval(()=>vestir(),600e3);setTimeout(()=>robo.chuva(),4000);
+vestir(c0.roupa);setInterval(()=>{vestir();virada()},600e3);setTimeout(()=>robo.chuva(),4000);
 function bip(){try{audio??=new AudioContext();[660,880].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.11;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.17)})}catch{}}
+// Virada do ano: 10, 9, 8... no segundo certo. No meio do jogo, não.
+let tConta,tVirada;
+function contar(n){clearTimeout(tConta);const pode=est?.humor!=='foco'&&est?.atividade!=='jogo';raiz.classList.toggle('contando',pode);if(!pode)return;
+  if(n>0){robo.numero(n);tConta=setTimeout(contar,1000,n-1)}
+  else{robo.numero(Calendario.anoDaFesta(new Date())+'!',2400);robo.fogos(14);gesto('danca');tConta=setTimeout(()=>raiz.classList.remove('contando'),2400)}}
+function virada(){clearTimeout(tVirada);const s=Calendario.ateVirada(new Date());if(s>1300)return;
+  if(s>10.05)tVirada=setTimeout(virada,(s-10)*1000);else if(est?.ajustes.reagir)contar(Math.round(s))}
+virada();
 const es=new EventSource('/api/eventos');
 es.addEventListener('estado',(m)=>{
   const e=JSON.parse(m.data),primeiro=!est;est=e;robo.humor(e.humor);
@@ -49,7 +58,7 @@ es.addEventListener('estado',(m)=>{
   $('texto').textContent=e.fala.texto;
   $('botoes').replaceChildren(...e.fala.botoes.map(b=>{const x=document.createElement('button');x.textContent=b.texto;x.onclick=()=>mandar('resposta',{valor:b.valor});return x}));
   fw=fala.offsetWidth;fh=fala.offsetHeight;
-  if(e.fala.gesto)gesto(e.fala.gesto);acordar();
+  if(e.fala.gesto)gesto(e.fala.gesto);if(e.fala.tipo==='anonovo')robo.fogos(10);acordar();
   if(e.ajustes.som&&!primeiro&&!['partida','obrigado','brincar','reacao'].includes(e.fala.tipo))bip();
 });
 robo.aoCarinho=()=>mandar('carinho');
@@ -76,7 +85,7 @@ const corpo=$('robo').querySelector('.z-tudo');agarrar(corpo,'robo');agarrar(bol
 addEventListener('contextmenu',(e)=>{e.preventDefault();zelo.menu()});
 zelo.aoCursor((x,y)=>{mouse={x,y};mirar();tocavel()});
 zelo.aoDeslocar((dx,dy)=>{vida.x+=dx;vida.y+=dy;if(vida.bola){vida.bola.x+=dx;vida.bola.y+=dy}rastro=[];acordar()});
-zelo.aoCorpo((c)=>{if(c.roupa!==robo.escolha){vestir(c.roupa);robo.chuva()}if(c.energia!==vida.energia)vida.espera=2;Object.assign(vida,c);raiz.style.setProperty('--tam',c.tam+'px');acordar()});
+zelo.aoCorpo((c)=>{if(c.roupa!==robo.escolha){vestir(c.roupa);c.roupa==='anonovo'?contar(3):robo.chuva()}if(c.energia!==vida.energia)vida.espera=2;Object.assign(vida,c);raiz.style.setProperty('--tam',c.tam+'px');acordar()});
 zelo.aoComando((o)=>{if(o==='bola')brincar();if(o==='oi')gesto('acenar');if(o==='guardar')vida.guardarBola();if(o==='canto'){vida.x=innerWidth-vida.tam*.7;vida.y=innerHeight;guardar()}acordar()});
 
 const lim=(v,a,b)=>Math.max(a,Math.min(Math.max(a,b),v));

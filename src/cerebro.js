@@ -3,7 +3,7 @@
 // recebe o que os sensores veem e devolve humor + fala.
 // Trocar o corpo (tela, ESP32...) não mexe neste arquivo.
 
-const { estacao, dia: diaEspecial } = require('../web/calendario');
+const { estacao, dia: diaEspecial, reveillon, anoDaFesta } = require('../web/calendario');
 
 const MIN = 60;
 const INICIO_DO_DIA = 5; // madrugada ainda conta como "ontem"
@@ -103,12 +103,21 @@ class Cerebro {
     if (ontem?.jogoMin >= 180) return this.reagir(agora, 'ontemJogou', { tempo: duracao(ontem.jogoMin * 60) }, { humor: 'surpreso', gesto: 'acenar' });
     return this.reagir(agora, 'oi', {}, { gesto: 'acenar' });
   }
+  festa(agora) { // véspera, virada e 1º de janeiro: uma vez cada, fora do limite de reações
+    const d = new Date(agora), qual = reveillon(d);
+    if (!qual || this.dia.feitos[qual] || this.emPartida) return false;
+    if (this.fala && (qual !== 'virada' || this.fala.tipo === 'aviso')) return false; // à meia-noite, só um aviso seu passa na frente
+    this.dia.feitos[qual] = this.dia.feitos.oi = 1; this.ultimaDoMundo = agora;
+    this.dizer(agora, this.frase(qual, { ano: anoDaFesta(d) }), { humor: 'feliz', seg: 12, conta: false, tipo: qual === 'vespera' ? 'reacao' : 'anonovo', gesto: 'danca' });
+    return true;
+  }
   qualPrograma(s) {
     const proc = normal(s.processo), tit = normal(s.titulo), r = this.config.reacoes || [];
     return r.find((x) => x.processos?.some((p) => normal(p) === proc)) || r.find((x) => x.titulos?.some((t) => t && tit.includes(normal(t))));
   }
   mundo(agora, s, seg, voltouDepoisDe) {
     if (!this.config.reagir || this.ausente) return;
+    if (this.festa(agora)) return;
     if (!this.dia.feitos.oi && !this.emPartida && !this.fala) return this.saudar(agora);
     if (voltouDepoisDe >= 10 * MIN * 1000) this.reagir(agora, 'voltou', { tempo: duracao(voltouDepoisDe / 1000) }, { gesto: 'espreguicar', extras: voltouDepoisDe >= 3 * 3600e3 ? ['muito'] : [] });
 

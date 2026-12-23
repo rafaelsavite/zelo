@@ -64,3 +64,13 @@ t.test('parado ele deixa a página descansar; mexendo, não', () => {
   const area = { x: 0, y: 0, width: 1000, height: 800 }, v = new Vida({ x: 500, y: 800, tam: 100 }); v.tick(0.01, { area });
   a.equal(v.mexendo(area), false); v.gesto('pular'); a.ok(v.mexendo(area)); v.trava = 0; v.y = 300; a.ok(v.mexendo(area));
 });
+t.test('Ano Novo: fala na véspera, na virada e no dia 1º, uma vez cada, sem atrapalhar partida', () => {
+  const montar = (extra = {}) => { let g = new Date(2026, 11, 31, 22).getTime(); const d = [], c = new Cerebro({ config: { ...exemplo, nome: 'Teste', maxReacoesPorDia: 0, ...extra }, falas, agora: g });
+    c.aoMudar((x) => { if (x.fala && d.at(-1)?.id !== x.fala.id) d.push({ ...x.fala, em: new Date(g) }); }); return { c, d, get g() { return g; }, ate: (q, s) => { while (g < q) { g += 2000; c.tick(g, { processo: '', titulo: '', ociosoSeg: 0, ...s }, 2); } }, festas: () => d.filter((f) => ['vespera', 'virada', 'anonovo'].some((k) => falas.debochado[k].some((m) => m.replace(/\{ano\}/g, 2027).replace(/\{nome\}/g, 'Teste') === f.texto))) }; };
+  const z = montar(); z.ate(new Date(2027, 0, 1, 12)); a.deepEqual(z.festas().map((f) => f.tipo), ['reacao', 'anonovo', 'anonovo']);
+  const v = z.festas()[1].em; a.ok(v.getHours() === 0 && v.getMinutes() <= 1, String(v)); a.ok(z.festas().slice(1).every((f) => f.gesto === 'danca'));
+  const p = montar(); p.ate(new Date(2026, 11, 31, 23)); p.c.partida(p.g, { tipo: 'inicio' }); p.ate(new Date(2027, 0, 1, 0, 20)); a.equal(p.festas().length, 1); p.c.partida(p.g, { tipo: 'fim' }); p.ate(new Date(2027, 0, 1, 0, 22)); a.equal(p.festas().length, 2);
+  for (const [tipo, espera] of [['estudo', 1], ['aviso', 0]]) { const q = montar(); q.ate(new Date(2026, 11, 31, 23, 59, 50)); q.c.dizer(q.g, 'Oi?', { tipo, botoes: [{ valor: 'sim', texto: 'Já' }] }); q.ate(new Date(2027, 0, 1, 0, 0, 4)); a.equal(q.festas().filter((f) => f.tipo === 'anonovo').length, espera, tipo); }
+  const s = montar({ reagir: false }); s.ate(new Date(2027, 0, 1, 8)); a.equal(s.festas().length, 0);
+  for (const k of ['vespera', 'virada', 'anonovo']) a.ok(falas.fofo[k].length >= 3);
+});

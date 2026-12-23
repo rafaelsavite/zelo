@@ -1,6 +1,7 @@
 // O rosto do Zelo. Recebe humor e direção do olhar, não sabe de mais nada.
 // Humores: normal feliz triste bravo surpreso sono carente carinho foco
 (() => {
+  const FESTA = `<g class="z-festa"><g transform="translate(118 64) rotate(-24)" stroke="#17101C" stroke-width="5" stroke-linejoin="round"><path d="M-44 0L0-104L44 0Q0 18-44 0Z" fill="#6B3FB5"/><path d="M-32-28Q2-14 32-28L22-52Q0-42-22-52Z" fill="#FFC02E" stroke-width="3"/><path d="M-14-70Q0-64 14-70L0-104Z" fill="#FF6FBE" stroke-width="3"/><g fill="#5CFFE4" stroke="none"><circle cx="-20" cy="-8" r="5"/><circle cx="4" cy="-4" r="5"/><circle cx="26" cy="-9" r="5"/></g><circle cy="-106" r="15" fill="#FFF4DC" stroke-width="4"/></g></g>`;
   const SVG = `<svg viewBox="0 0 400 420" role="img" aria-label="Zelo, um robozinho" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <clipPath id="z-corpo"><path d="M200 74c92 0 142 46 142 142 0 98-48 150-142 150S58 314 58 216C58 120 108 74 200 74Z"/></clipPath>
@@ -34,7 +35,7 @@
       </g>
     </g>
     <circle cx="200" cy="318" r="13" fill="#7A2E63"/><circle class="z-luz" cx="200" cy="318" r="7" fill="#FF6B4A"/>
-    <g class="z-gorro"><path d="M124 98C134 48 170 12 212 16C244 19 264 36 270 58C256 52 246 54 240 62C243 74 243 86 240 98Z" fill="#E0313F"/><path d="M150 82C158 56 178 36 204 32" fill="none" stroke="#FF6B70" stroke-width="7" stroke-linecap="round"/><rect x="112" y="84" width="140" height="28" rx="14" fill="#FFF9EE"/><circle cx="272" cy="66" r="17" fill="#FFF9EE"/></g>
+    <g class="z-gorro"><path d="M124 98C134 48 170 12 212 16C244 19 264 36 270 58C256 52 246 54 240 62C243 74 243 86 240 98Z" fill="#E0313F"/><path d="M150 82C158 56 178 36 204 32" fill="none" stroke="#FF6B70" stroke-width="7" stroke-linecap="round"/><rect x="112" y="84" width="140" height="28" rx="14" fill="#FFF9EE"/><circle cx="272" cy="66" r="17" fill="#FFF9EE"/></g><g transform="translate(16 38)">${FESTA}</g>
   </g>
   <g class="z-extras"></g></svg>`;
 
@@ -44,7 +45,8 @@
   const CONCHA = (x, l) => `<ellipse cx="${x + l * 9}" cy="164" rx="29" ry="49" fill="${PANO2}" stroke="${L}" stroke-width="6"/><ellipse cx="${x}" cy="164" rx="31" ry="46" fill="${AMA}" stroke="${L}" stroke-width="5"/><path d="M${x - l * 8} 125q${-l * 18} 12 ${-l * 18} 38" fill="none" stroke="#FFF0A8" stroke-width="5" stroke-linecap="round"/><ellipse cx="${x + l}" cy="164" rx="22" ry="35" fill="#211A2B" stroke="${L}" stroke-width="3"/>${COD(x + l, 164, .62, 6)}`;
   const PERNA = (x, c) => `<g class="${c}"><path d="M${x - 21} 336h42v30h-42Z" fill="${PANO2}" stroke="${L}" stroke-width="5" stroke-linejoin="round"/><path d="M${x - 31} 384c-2-22 10-32 31-32s33 10 31 32Z" fill="#5B35A8" stroke="${L}" stroke-width="5" stroke-linejoin="round"/><path d="M${x - 17} 378c0-12 6-16 17-16s17 4 17 16Z" fill="${CREME}"/><rect x="${x - 34}" y="377" width="68" height="13" rx="6.5" fill="${CREME}" stroke="${L}" stroke-width="4"/></g>`;
   const SORVETE = `<g class="z-sorvete"><g transform="translate(305 318) rotate(10)" stroke="${L}" stroke-width="4" stroke-linejoin="round"><path d="M-13-18L0 24L13-18Z" fill="#E3A55A"/><path d="M-8-4L6 8M8-6L-4 8" stroke="#B87732" stroke-width="2.5"/><circle cy="-46" r="13" fill="${CREME}"/><path d="M-17-22a17 15 0 0 1 34 0q-4 8-9 1q-4 9-9 1q-4 8-8 0q-5 5-8-2Z" fill="#FF7FA8"/></g></g>`;
-  const BRACO = (l, c) => { const p = (a, b) => `${200 + l * a} ${b}`; return `<g class="${c}" fill="none" stroke-linecap="round"><path d="M${p(66, 288)}Q${p(92, 300)} ${p(94, 330)}" stroke="${L}" stroke-width="40"/><path d="M${p(66, 288)}Q${p(92, 300)} ${p(94, 330)}" class="z-manga" stroke="${PANO}" stroke-width="30"/><path d="M${p(88, 307)}L${p(93, 322)}" stroke="${AMA}" stroke-width="30" stroke-linecap="butt"/><path d="M${p(94, 329)}v2" stroke="${PANO2}" stroke-width="30"/>${l > 0 ? SORVETE : ''}</g>`; };
+  const ESTRELINHA = `<g class="z-estrelinha" stroke-linecap="round"><g transform="rotate(74 300 338)"><path d="M304 344L318 268" stroke="${L}" stroke-width="9"/><path d="M304 344L318 268" stroke="#B9AEC8" stroke-width="4"/><g transform="translate(320 256)"><circle r="26" fill="#FFD84A" opacity=".3"/><path d="M0-30V30M-30 0H30M-20-20L20 20M20-20L-20 20" stroke="#FFC02E" stroke-width="4"/><path d="M-11-26L11 26M26-11L-26 11" stroke="#FF6FBE" stroke-width="3"/><circle r="9" fill="#FFFBE8"/></g></g></g>`;
+  const BRACO = (l, c) => { const p = (a, b) => `${200 + l * a} ${b}`; return `<g class="${c}" fill="none" stroke-linecap="round"><path d="M${p(66, 288)}Q${p(92, 300)} ${p(94, 330)}" stroke="${L}" stroke-width="40"/><path d="M${p(66, 288)}Q${p(92, 300)} ${p(94, 330)}" class="z-manga" stroke="${PANO}" stroke-width="30"/><path d="M${p(88, 307)}L${p(93, 322)}" stroke="${AMA}" stroke-width="30" stroke-linecap="butt"/><path d="M${p(94, 329)}v2" stroke="${PANO2}" stroke-width="30"/>${l > 0 ? SORVETE + ESTRELINHA : ''}</g>`; };
   const SOLA = (x, g) => `<g transform="rotate(${g} ${x} 356)"><ellipse cx="${x}" cy="356" rx="31" ry="37" fill="#5B35A8" stroke="${L}" stroke-width="5"/><ellipse cx="${x}" cy="357" rx="27" ry="32" fill="${CREME}"/><ellipse cx="${x}" cy="358" rx="21" ry="26" fill="#3A2B5C" stroke="${L}" stroke-width="3"/><path d="M${x - 17} 352h34M${x - 18} 364h36" stroke="${L}" stroke-width="3"/></g>`;
   const DEV = `<svg viewBox="0 0 400 420" role="img" aria-label="Zelo, um robozinho de moletom e fone" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -55,8 +57,8 @@
   <g class="z-tudo">
     <g class="z-pernas">${PERNA(162, 'z-perna-e')}${PERNA(238, 'z-perna-d')}</g>
     <path d="M132 262C112 296 116 340 130 354q70 12 140 0c14-14 18-58-2-92Z" class="z-pano" fill="${PANO}" stroke="${L}" stroke-width="6" stroke-linejoin="round"/>
-    <path d="M252 282c12 22 12 48 4 68l14 4c14-14 18-58-2-92Z" fill="${PANO2}"/>
-    <path d="M100 236C92 276 142 304 200 304s108-28 100-68Z" fill="${PANO2}" stroke="${L}" stroke-width="6" stroke-linejoin="round"/>
+    <path class="z-capuz" d="M252 282c12 22 12 48 4 68l14 4c14-14 18-58-2-92Z" fill="${PANO2}"/>
+    <path class="z-capuz" d="M100 236C92 276 142 304 200 304s108-28 100-68Z" fill="${PANO2}" stroke="${L}" stroke-width="6" stroke-linejoin="round"/>
     <path d="M112 270c18 18 50 26 88 26s70-8 88-26" fill="none" stroke="#57496A" stroke-width="5" stroke-linecap="round"/>
     <path d="M172 292v30M228 292v26" stroke="${L}" stroke-width="10" stroke-linecap="round"/><path d="M172 292v30M228 292v26" stroke="${CREME}" stroke-width="5" stroke-linecap="round"/>
     ${COD(200, 332, .8)}
@@ -96,6 +98,7 @@
     <g class="z-touca" stroke="${L}" stroke-width="5" stroke-linejoin="round"><path d="M78 100C84 44 134 16 200 16s116 28 122 84Z" fill="#2E8F9E"/><path d="M130 34c-14 14-20 34-22 52M200 18v66M270 34c14 14 20 34 22 52" fill="none" stroke="#24707C"/><rect x="66" y="78" width="268" height="32" rx="16" fill="#F2F7F7"/><path d="M96 86v16M122 86v16M148 86v16M174 86v16M200 86v16M226 86v16M252 86v16M278 86v16M304 86v16" stroke="#BCD2D4" stroke-width="4" stroke-linecap="round"/></g>
     <g transform="translate(8 2) rotate(-24 110 80) scale(.8)"><g class="z-gorro"><path d="M124 98C134 48 170 12 212 16C244 19 264 36 270 58C256 52 246 54 240 62C243 74 243 86 240 98Z" fill="#E0313F"/><path d="M150 82C158 56 178 36 204 32" fill="none" stroke="#FF6B70" stroke-width="7" stroke-linecap="round"/><rect x="112" y="84" width="140" height="28" rx="14" fill="#FFF9EE"/><circle cx="272" cy="66" r="17" fill="#FFF9EE"/></g></g>
     <g transform="translate(8 2) rotate(-24 110 80) scale(.8)"><g class="z-dormir"><path d="M124 98C134 48 170 12 212 16C244 19 264 36 270 58C256 52 246 54 240 62C243 74 243 86 240 98Z" fill="#5468C9"/><path d="M150 82C158 56 178 36 204 32" fill="none" stroke="#8FA0F0" stroke-width="7" stroke-linecap="round"/><rect x="112" y="84" width="140" height="28" rx="14" fill="#FFF9EE"/><circle cx="272" cy="66" r="17" fill="#FFF9EE"/></g></g>
+    ${FESTA}
   </g>
   <g class="z-extras"></g></svg>`;
   const CSS = `.zelo svg{width:100%;height:100%;display:block;overflow:visible;touch-action:none;user-select:none}
@@ -120,14 +123,16 @@
   [data-h=triste] .z-pe,[data-h=carente] .z-pe{transform:translateY(12px) rotate(-18deg)}[data-h=triste] .z-pd,[data-h=carente] .z-pd{transform:translateY(12px) rotate(18deg)}
   [data-h=foco] .z-pe,[data-h=foco] .z-pd{transform:translateY(20px)}
   /* roupinhas: web/calendario.js escolhe, uma por lugar do corpo */
-  .z-gorro,.z-dormir,.z-touca,.z-neon,.z-testa,.z-sorvete,.z-controle,.z-cachecol,.z-flor,.z-pijama{display:none}
-  [data-cabeca=natal] .z-gorro,[data-cabeca=dormir] .z-dormir,[data-cabeca=touca] .z-touca,[data-rosto=neon] .z-neon,[data-rosto=testa] .z-testa,[data-pescoco=cachecol] .z-cachecol,[data-antena=flor] .z-flor,[data-corpo=pijama] .z-pijama{display:block}
-  [data-mao=sorvete]:not([data-pose]) .z-sorvete,[data-mao=controle]:not([data-pose]):not([data-a]) .z-controle{display:block}
-  [data-corpo=pijama] .z-pano{fill:#6C7FD8}[data-corpo=pijama] .z-manga{stroke:#6C7FD8}
+  .z-gorro,.z-dormir,.z-touca,.z-neon,.z-testa,.z-sorvete,.z-controle,.z-cachecol,.z-flor,.z-pijama,.z-festa,.z-estrelinha{display:none}
+  [data-cabeca=natal] .z-gorro,[data-cabeca=dormir] .z-dormir,[data-cabeca=touca] .z-touca,[data-rosto=neon] .z-neon,[data-rosto=testa] .z-testa,[data-pescoco=cachecol] .z-cachecol,[data-antena=flor] .z-flor,[data-corpo=pijama] .z-pijama,[data-cabeca=festa] .z-festa{display:block}
+  [data-mao=sorvete]:not([data-pose]) .z-sorvete,[data-mao=estrelinha]:not([data-pose]) .z-estrelinha,[data-mao=controle]:not([data-pose]):not([data-a]) .z-controle{display:block}
+  [data-corpo=pijama] .z-pano{fill:#6C7FD8}[data-corpo=pijama] .z-manga{stroke:#6C7FD8}[data-corpo=branco] .z-pano{fill:#FBF8FF}[data-corpo=branco] .z-manga{stroke:#FBF8FF}[data-corpo=branco] .z-capuz{fill:#DCD3EA}
   [data-corpo=pijama][data-a=espreguicar] .z-abertos,[data-corpo=pijama][data-a=espreguicar] .z-arcos{display:none}[data-corpo=pijama][data-a=espreguicar] .z-fechados{display:block}
   .dev .z-braco-e,.dev .z-braco-d{transform-box:view-box}.dev .z-braco-e{transform-origin:134px 288px}.dev .z-braco-d{transform-origin:266px 288px}
   @keyframes z-cai{from{opacity:0;transform:translate(0,0) rotate(0)}15%,75%{opacity:1}to{opacity:0;transform:translate(var(--v),300px) rotate(300deg)}}.z-cai{animation:z-cai 4.5s linear both}
-  :not(.dev)[data-cabeca=natal] .z-antena{display:none}
+  @keyframes z-fogo{0%{opacity:0;transform:scale(.05)}20%{opacity:1}60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(14px) scale(1.08)}}.z-fogo{transform-origin:50% 50%;animation:z-fogo 1.3s ease-out both}
+  @keyframes z-conta{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.15)}40%,75%{opacity:1;transform:none}100%{opacity:0}}.z-conta{transform-origin:50% 50%;animation:z-conta var(--t,1s) ease-out both}
+  :not(.dev)[data-cabeca=natal] .z-antena,:not(.dev)[data-cabeca=festa] .z-antena{display:none}
   .dev .z-antena{transform-origin:200px 50px}.dev .z-bochechas{opacity:1}.dev[data-h=bravo] .z-bochechas,.dev[data-h=foco] .z-bochechas{opacity:0}
   .z-note{display:none}[data-pose=notebook]:not([data-a]) .z-note{display:block}[data-pose=notebook]:not([data-a]) .z-pernas{display:none}
   .z-perna-e,.z-perna-d{transform-origin:50% 0}.z-braco-e{transform-origin:85% 5%}.z-braco-d{transform-origin:15% 5%}
@@ -197,13 +202,30 @@
       for (const k of ['cabeca', 'rosto', 'mao', 'pescoco', 'antena', 'corpo']) if (r[k]) this.el.dataset[k] = r[k]; else delete this.el.dataset[k];
     }
     chuva() { // pétalas, folhas, friozinho ou brilho de sol: quatro de cada vez, de vez em quando
-      const ar = this.roupa?.ar; if (!ar || document.hidden || this.calmo.matches || this.h === 'foco' || this.el.closest('.calma') || !this.el.classList.contains('dev')) return;
+      const ar = this.roupa?.ar; if (ar === 'fogos') return this.fogos(4);
+      if (!ar || document.hidden || this.calmo.matches || this.h === 'foco' || this.el.closest('.calma') || !this.el.classList.contains('dev')) return;
       const F = { primavera: ['z-cai', '<ellipse rx="9" ry="5" fill="#FF8FC0"/>'], outono: ['z-cai', '<path d="M-11 0Q0-13 13 0Q0 13-11 0ZM-16 0H6" fill="#E07B2A" stroke="#8F4312" stroke-width="2"/>'], inverno: ['z-sobe', '<circle r="11" fill="#DCEBF2" opacity=".75"/><circle cx="12" cy="4" r="7" fill="#DCEBF2" opacity=".75"/>'], verao: ['z-sobe', '<path d="M0-13L3.5-3.5L13 0L3.5 3.5L0 13L-3.5 3.5L-13 0L-3.5-3.5Z" fill="#FFD84A"/>'] }[ar];
       for (let i = 0; i < 4; i++) setTimeout(() => {
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), x = ar === 'inverno' ? 300 + i * 8 : 40 + Math.random() * 320, y = ar === 'inverno' ? 215 : F[0] === 'z-cai' ? 20 + Math.random() * 40 : 60 + Math.random() * 120;
         g.setAttribute('transform', `translate(${x} ${y})`); g.innerHTML = `<g class="${F[0]}" style="--v:${Math.round(Math.random() * 80 - 40)}px">${F[1]}</g>`;
         this.$('.z-extras').append(g); setTimeout(() => g.remove(), 4600);
       }, i * 500);
+    }
+    fogos(n) { // cada um é um desenho só, que abre e some
+      const agora = performance.now(); if (agora < this.fogosAte || document.hidden || this.calmo.matches || this.h === 'foco' || this.el.closest('.calma')) return;
+      this.fogosAte = agora + n * 380 + 1400; const CORES = ['#FFD84A', '#FF6FBE', '#5CFFE4', '#FF6B4A', '#B78CFF'];
+      for (let i = 0; i < n; i++) setTimeout(() => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), a = CORES[i % 5], b = CORES[(i + 2) % 5], lado = i % 2 ? 1 : -1; let p = '', q = '';
+        for (let k = 0; k < 12; k++) { const c = Math.cos(k * Math.PI / 6), s = Math.sin(k * Math.PI / 6), r = (x) => `${(c * x).toFixed(1)} ${(s * x).toFixed(1)}`; p += `M${r(30)}L${r(k % 2 ? 50 : 62)}`; q += `<circle cx="${(c * 74).toFixed(1)}" cy="${(s * 74).toFixed(1)}" r="4"/>`; }
+        g.setAttribute('transform', `translate(${200 + lado * (60 + Math.random() * 170)} ${-150 + Math.random() * 200}) scale(${(.65 + Math.random() * .5).toFixed(2)})`);
+        g.innerHTML = `<g class="z-fogo"><path d="${p}" stroke="${a}" stroke-width="7" stroke-linecap="round"/><g fill="${b}">${q}</g></g>`;
+        this.$('.z-extras').append(g); setTimeout(() => g.remove(), 1400);
+      }, i * 380);
+    }
+    numero(txt, ms = 1000) { // contagem regressiva, em cima da cabeça
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      for (const [k, v] of Object.entries({ x: 200, y: -48, 'text-anchor': 'middle', 'font-size': 120, 'font-weight': 800, fill: '#FFD84A', stroke: '#17101C', 'stroke-width': 14, 'stroke-linejoin': 'round', 'paint-order': 'stroke', class: 'z-conta' })) t.setAttribute(k, v);
+      t.textContent = txt; t.style.setProperty('--t', ms + 'ms'); this.$('.z-extras').append(t); setTimeout(() => t.remove(), ms);
     }
     mover(c, v) { if (this.escrito[c] !== v) { this.escrito[c] = v; this.$(c).style.transform = v; } }
     respirar(s) {

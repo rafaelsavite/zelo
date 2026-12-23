@@ -58,5 +58,8 @@
   "pausa@verao": ["{tempo} nesse calor? Água. Agora, {nome}."],
   "pausa@inverno": ["{tempo} parado no frio. Vai buscar um café quente."],
   "pausa@sexta": ["{tempo} aí na sexta? Levanta e faz uma dancinha."],
-  "carinho@inverno": ["Tá frio. Carinho esquenta, só dizendo."]
+  "carinho@inverno": ["Tá frio. Carinho esquenta, só dizendo."],
+  "vespera": ["Último dia do ano, {nome}. Dá tempo de cumprir uma promessa. Uma.", "Tô de branco. Se me derrubar no molho, eu processo.", "Hoje tem contagem regressiva. Eu treinei: 10, 9, 7... peraí."],
+  "virada": ["FELIZ {ano}, {nome}! Mesmo robô, piadas novas. Talvez.", "{ano}! Sobrevivemos. Eu carreguei, mas tudo bem.", "Feliz {ano}! Promessa minha: te zoar com mais carinho."],
+  "anonovo": ["Primeiro dia de {ano} e você no PC. Começou coerente.", "Bom dia, {ano}. {nome}, a academia mandou lembrança.", "{ano} novinho em folha. Tenta não riscar."]
 }

@@ -16,7 +16,7 @@ Um robozinho que mora no seu segundo monitor. Ele te olha, conta quanto você jo
 
 **Visual** (no menu): dev (moletom, fone e traço de anime) ou clássico. No Claude e no Antigravity, ele senta com o notebook.
 
-**Roupinha** (no menu): automática pela data, usando só o relógio do PC. Verão com sorvete, outono de cachecol, inverno de touca, primavera com flor na antena; sexta de óculos neon, sábado com controle, domingo de pijama, dezembro com gorro de Natal. Dá para escolher uma fixa.
+**Roupinha** (no menu): automática pela data, usando só o relógio do PC. Verão com sorvete, outono de cachecol, inverno de touca, primavera com flor na antena; sexta de óculos neon, sábado com controle, domingo de pijama, dezembro com gorro de Natal. No Ano Novo ele fica de branco, com chapéu de festa e estrelinha, e faz a contagem regressiva com fogos à meia-noite (menos durante um jogo). Dá para escolher uma fixa.
 
 **Energia** (no menu): quietinho não anda, normal passeia de vez em quando, sapeca apronta a cada poucos segundos e corre atrás do mouse. Ele não sai do monitor em que está, anda no ritmo do seu monitor (60, 144, 240 Hz), sossega quando você joga ou estuda e para tudo durante a partida de LoL.
 

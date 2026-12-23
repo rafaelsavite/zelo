@@ -58,5 +58,8 @@
   "pausa@verao": ["{tempo} nesse calor! Vamos beber uma aguinha?"],
   "pausa@inverno": ["{tempo} no friozinho! Que tal algo bem quentinho?"],
   "pausa@sexta": ["{tempo}! Levanta e dança comigo, é sexta!"],
-  "carinho@inverno": ["Tá friozinho... me esquenta com um carinho?"]
+  "carinho@inverno": ["Tá friozinho... me esquenta com um carinho?"],
+  "vespera": ["Último dia do ano! Obrigado por passar ele comigo, {nome}!", "Tô todo de branco pra virada! Gostou?", "Hoje tem fogos! Vamos contar juntos até a meia-noite?"],
+  "virada": ["FELIZ {ano}, {nome}! Que seja um ano lindo!", "Feliz Ano Novo! Que bom começar {ano} com você!", "{ano} chegou! Um abraço de robô bem apertado!"],
+  "anonovo": ["Primeiro dia de {ano}! Vai ser um ano incrível, {nome}!", "Feliz {ano}! Já fez um pedido hoje?", "Um ano novinho só pra gente, {nome}!"]
 }

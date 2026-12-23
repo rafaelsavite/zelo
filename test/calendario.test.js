@@ -10,3 +10,8 @@ t.test('combina dia, estação e Natal sem empilhar peças', () => {
   for (const k in OPCOES) { const g = roupa(d(5, 5), k).gesto; if (g) { const v = new Vida({ x: 0, y: 0, tam: 9 }); v.gesto(g); a.ok(v.trava > 0); } }
 });
 t.test('o gesto do dia aparece mais, sem travar os outros', () => { let s = 7; const n = {}, v = new Vida({ x: 500, y: 800, tam: 100, energia: 'sapeca', rnd: () => (s = (s * 16807) % 2147483647) / 2147483647, evento: (e, x) => { if (e === 'anim' && x) n[x] = (n[x] || 0) + 1; } }); v.preferido = 'danca'; const area = { x: 0, y: 0, width: 1000, height: 800 }; for (let i = 0; i < 3600 * 30; i++) v.tick(1 / 30, { area }); a.ok(n.danca > n.acenar * 2 && n.correr > 3, JSON.stringify(n)); });
+t.test('Ano Novo: véspera, virada e dia 1º, com o ano certo', () => {
+  const { reveillon, anoDaFesta, ateVirada } = require('../web/calendario'), x = (...p) => new Date(...p);
+  for (const [q, r] of [[x(2026, 11, 31, 4, 59), ''], [x(2026, 11, 31, 5), 'vespera'], [x(2026, 11, 31, 23, 59, 59), 'vespera'], [x(2027, 0, 1), 'virada'], [x(2027, 0, 1, 5), 'anonovo'], [x(2027, 0, 2, 4, 59), 'anonovo'], [x(2027, 0, 2, 5), '']]) { a.equal(reveillon(q), r, String(q)); a.equal(roupa(q).cabeca === 'festa', !!r); if (r) a.equal(anoDaFesta(q), 2027); }
+  a.equal(ateVirada(x(2026, 11, 31, 23, 59, 50)), 10); a.equal(roupa(x(2026, 5, 5), 'anonovo').corpo, 'branco'); a.equal(roupa(x(2026, 11, 31, 12), 'natal').cabeca, 'natal');
+});
