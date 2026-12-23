@@ -1,0 +1,141 @@
+'use strict';
+const fs = require('fs'), path = require('path'), http = require('http');
+const { spawn } = require('child_process');
+const { Cerebro } = require('./cerebro');
+const { Partida } = require('./sensores/lol');
+
+const RAIZ = path.join(__dirname, '..'), DADOS = path.join(RAIZ, 'dados');
+const ler = (f, padrao) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return padrao; } };
+const gravar = (f, o) => { fs.writeFileSync(f + '.tmp', JSON.stringify(o, null, 2)); fs.renameSync(f + '.tmp', f); };
+fs.mkdirSync(DADOS, { recursive: true });
+
+const ARQ = path.join(RAIZ, 'config.json');
+const exemplo = ler(path.join(RAIZ, 'config.exemplo.json'));
+if (!fs.existsSync(ARQ)) gravar(ARQ, exemplo);
+function carregar() {
+  const c = ler(ARQ, null);
+  if (!c) { console.log('config.json com erro de escrita: mantendo os ajustes anteriores.'); return null; }
+  return { ...exemplo, ...c, estudo: { ...exemplo.estudo, ...c.estudo } };
+}
+const falas = Object.fromEntries(fs.readdirSync(path.join(RAIZ, 'falas')).filter((f) => f.endsWith('.json')).map((f) => [f.slice(0, -5), ler(path.join(RAIZ, 'falas', f), {})]));
+const cerebro = new Cerebro({ config: carregar() || exemplo, falas, salvo: ler(path.join(DADOS, 'hoje.json')) });
+fs.watchFile(ARQ, { interval: 1500 }, () => { const c = carregar(); if (c) { cerebro.config = c; cerebro.avisarMudanca(); } });
+
+const salvar = () => gravar(path.join(DADOS, 'hoje.json'), cerebro.dia);
+cerebro.aoVirarDia = (d) => {
+  const f = path.join(DADOS, 'historico.json'), h = ler(f, []);
+  h.push({ dia: d.dia, jogoMin: Math.round(d.jogo / 60), estudoMin: Math.round(d.estudo / 60), ativoMin: Math.round(d.ativo / 60), estudou: d.estudou });
+  gravar(f, h);
+};
+
+// ---- corpo: qualquer coisa que escute /api/eventos (hoje a janela, amanhã um ESP32)
+const corpos = new Set(); let jaTeveCorpo = false, sair = null;
+const mandar = (ev, d) => { for (const r of corpos) r.write(`event: ${ev}\ndata: ${JSON.stringify(d)}\n\n`); };
+cerebro.aoMudar((e) => mandar('estado', e));
+
+const PORTA = Number(process.env.ZELO_PORTA) || cerebro.config.porta;
+const WEB = { '/': ['index.html', 'text/html'], '/robo.js': ['robo.js', 'text/javascript'], '/solto': ['solto.html', 'text/html'], '/vida.js': ['../janela/vida.js', 'text/javascript'] };
+const servidor = http.createServer((q, r) => {
+  const locais = [`127.0.0.1:${PORTA}`, `localhost:${PORTA}`];
+  const json = (c, o) => { r.writeHead(c, { 'content-type': 'application/json; charset=utf-8' }); r.end(JSON.stringify(o)); };
+  // Só este PC, e nenhum site aberto no navegador consegue conversar com o robô.
+  if (!locais.includes(q.headers.host)) return json(403, { erro: 'somente local' });
+  if (q.headers.origin && !locais.some((l) => q.headers.origin === `http://${l}`)) return json(403, { erro: 'origem' });
+  const rota = q.url.split('?')[0];
+  if (q.method === 'GET') {
+    if (WEB[rota]) {
+      r.writeHead(200, { 'content-type': WEB[rota][1] + '; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY' });
+      return r.end(fs.readFileSync(path.join(RAIZ, 'web', WEB[rota][0])));
+    }
+    if (rota === '/api/estado') return json(200, cerebro.estado());
+    if (rota === '/api/eventos') {
+      r.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
+      corpos.add(r); jaTeveCorpo = true; clearTimeout(sair);
+      r.write(`event: estado\ndata: ${JSON.stringify(cerebro.estado())}\n\n`);
+      return q.on('close', () => {
+        corpos.delete(r);
+        if (!corpos.size && cerebro.config.fecharComJanela) { clearTimeout(sair); sair = setTimeout(encerrar, 8000); }
+      });
+    }
+    return json(404, { erro: 'nada aqui' });
+  }
+  if (q.method !== 'POST' || !/^application\/json/.test(q.headers['content-type'] || '')) return json(405, { erro: 'use POST com JSON' });
+  let t = ''; q.setEncoding('utf8');
+  q.on('data', (d) => { t += d; if (t.length > 8192) q.destroy(); });
+  q.on('end', () => {
+    let b; try { b = JSON.parse(t || '{}'); } catch { return json(400, { erro: 'JSON inválido' }); }
+    if (!b || typeof b !== 'object') return json(400, { erro: 'JSON inválido' });
+    const agora = Date.now();
+    if (rota === '/api/carinho') cerebro.carinho(agora);
+    else if (rota === '/api/resposta') cerebro.responder(agora, b.valor);
+    else if (rota === '/api/aviso') {
+      if (typeof b.texto !== 'string' || !b.texto.trim()) return json(400, { erro: 'falta "texto"' });
+      cerebro.avisar(agora, b.texto.trim(), typeof b.humor === 'string' ? b.humor : 'surpreso');
+    } else if (rota === '/api/ajustes') {
+      const c = ler(ARQ, null); if (!c) return json(409, { erro: 'config.json com erro' });
+      if (typeof b.nome === 'string') c.nome = b.nome.slice(0, 40);
+      if (falas[b.personalidade]) c.personalidade = b.personalidade;
+      if (typeof b.som === 'boolean') c.som = b.som;
+      if (b.metaMin >= 5 && b.metaMin <= 720) c.estudo = { ...c.estudo, metaMin: Number(b.metaMin) };
+      if (b.maxFalasPorDia >= 0 && b.maxFalasPorDia <= 40) c.maxFalasPorDia = Number(b.maxFalasPorDia);
+      gravar(ARQ, c); cerebro.config = carregar(); cerebro.avisarMudanca();
+    } else return json(404, { erro: 'nada aqui' });
+    json(200, { ok: true });
+  });
+});
+const URL_ZELO = `http://127.0.0.1:${PORTA}/`;
+servidor.on('error', (e) => {
+  if (e.code === 'EADDRINUSE') { console.log('O Zelo já está rodando. Abrindo a janela.'); abrirJanela([]); setTimeout(() => process.exit(0), 1500); }
+  else throw e;
+});
+
+// ---- sensores
+let visto = { processo: '', titulo: '', ociosoSeg: 0 }, sensor = null;
+function abrirSensor(aoVerTelas) {
+  if (process.platform !== 'win32') { console.log('Sensor de janela só existe para Windows por enquanto; o resto funciona.'); return aoVerTelas([]); }
+  sensor = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'sensores', 'windows.ps1'), '-PaiPid', String(process.pid)], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+  let resto = ''; sensor.stdout.setEncoding('utf8');
+  sensor.stdout.on('data', (d) => {
+    const linhas = (resto + d).split(/\r?\n/); resto = linhas.pop();
+    for (const l of linhas) {
+      let m; try { m = JSON.parse(l); } catch { continue; }
+      if (m.tipo === 'cursor') mandar('cursor', { x: m.x, y: m.y });
+      else if (m.tipo === 'janela') visto = m;
+      else if (m.tipo === 'telas') aoVerTelas([].concat(m.telas || []));
+    }
+  });
+  sensor.on('error', () => { console.log('Não consegui abrir o sensor do Windows (PowerShell).'); aoVerTelas([]); });
+  sensor.on('exit', () => { if (!saindo) { visto = { processo: '', titulo: '', ociosoSeg: 0 }; console.log('O sensor caiu; tentando de novo em 10 s.'); setTimeout(() => abrirSensor(() => {}), 10000); } });
+}
+
+function abrirJanela(telas) {
+  if (process.env.ZELO_SEM_JANELA) return;
+  const perfil = path.join(DADOS, 'janela'), primeira = !fs.existsSync(perfil);
+  const args = [`--app=${URL_ZELO}`, `--user-data-dir=${perfil}`, '--no-first-run', '--no-default-browser-check', '--autoplay-policy=no-user-gesture-required'];
+  if (primeira) {
+    args.push('--window-size=460,560');
+    const outra = telas.find((t) => !t.principal); // segundo monitor
+    if (outra) args.push(`--window-position=${outra.x + outra.l - 480},${outra.y + outra.a - 580}`);
+  }
+  const e = process.env, bases = [e['ProgramFiles(x86)'], e.ProgramFiles, e.LOCALAPPDATA].filter(Boolean);
+  const nav = ['Microsoft\\Edge\\Application\\msedge.exe', 'Google\\Chrome\\Application\\chrome.exe']
+    .flatMap((n) => bases.map((b) => path.join(b, n))).find((p) => fs.existsSync(p));
+  if (nav) spawn(nav, args, { detached: true, stdio: 'ignore' }).unref();
+  else console.log(`Abra no navegador: ${URL_ZELO}`);
+}
+
+let saindo = false;
+function encerrar() { if (saindo) return; saindo = true; try { salvar(); } catch {} sensor?.kill(); process.exit(0); }
+process.on('SIGINT', encerrar); process.on('SIGTERM', encerrar);
+
+servidor.listen(PORTA, '127.0.0.1', () => {
+  console.log(`Zelo acordado em ${URL_ZELO}`);
+  let abriu = false; const abrir = (t) => { if (!abriu) { abriu = true; abrirJanela(t); } };
+  abrirSensor(abrir); setTimeout(() => abrir([]), 8000);
+  new Partida((ev) => cerebro.partida(Date.now(), ev)).iniciar();
+  let ultimo = Date.now();
+  setInterval(() => { const a = Date.now(); cerebro.tick(a, visto, (a - ultimo) / 1000); ultimo = a; }, 2000);
+  setInterval(() => { try { salvar(); } catch {} mandar('estado', cerebro.estado()); }, 30000);
+});
+
+module.exports = { cerebro, encerrar, PORTA };

@@ -1,0 +1,23 @@
+{
+  "nome": "",
+  "personalidade": "debochado",
+  "som": true,
+  "porta": 4777,
+  "fecharComJanela": true,
+  "maxFalasPorDia": 6,
+  "intervaloMinimoMin": 40,
+  "avisoJogoMin": 120,
+  "repetirAvisoJogoMin": 60,
+  "pausaCadaMin": 90,
+  "carinhoCadaMin": 180,
+  "horaDormir": 1,
+  "estudo": {
+    "ativo": true,
+    "metaMin": 60,
+    "perguntarAsHoras": 19,
+    "programas": ["Obsidian", "Anki"],
+    "titulos": ["moodle", "utfpr", "udemy", "coursera", "duolingo", "tcc"]
+  },
+  "jogos": ["League of Legends", "cs2", "VALORANT-Win64-Shipping", "RobloxPlayerBeta", "dota2", "GTA5", "FortniteClient-Win64-Shipping"],
+  "lembretes": []
+}

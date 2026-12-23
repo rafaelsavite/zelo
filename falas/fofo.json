@@ -1,0 +1,19 @@
+{
+  "jogo": ["Você já tá jogando há {tempo}. Que tal uma paradinha?", "Foram {tempo} de jogo! Seus olhinhos merecem descanso.", "{tempo} jogando, {nome}. Vem esticar as pernas comigo?"],
+  "estudo": ["Oi, {nome}! Já estudou hoje?", "Hora da perguntinha: teve estudo hoje?", "Um pouquinho por dia já conta. Já estudou?"],
+  "metaEstudo": ["{tempo} de estudo hoje! Tô muito orgulhoso.", "Você bateu a meta: {tempo}. Eba!"],
+  "estudouSim": ["Eba! Eu sabia!", "Que orgulho de você!"],
+  "estudouNao": ["Tudo bem. Amanhã a gente tenta de novo.", "Sem problema, tem dia que é assim."],
+  "estudouDepois": ["Combinado! Te chamo daqui a uma hora.", "Tá bom, eu te lembro!"],
+  "pausa": ["Já faz {tempo} que você tá aí. Bora beber uma água?", "Pausa rapidinha? Estica os braços comigo!"],
+  "carinho": ["Posso ganhar um carinho?", "Tô com saudade de um cafuné...", "Você passa a mão na minha cabeça um pouquinho?"],
+  "obrigado": ["Que gostoso!", "Hihi, obrigado!", "Melhor parte do meu dia."],
+  "brincar": ["Eba, bola!", "Joga pra mim, joga pra mim!", "Tô pronto!"],
+  "arremesso": ["Uhuuuul!", "De novo, de novo!", "Tô voaaando!"],
+  "dormir": ["Já são {hora}. Vamos dormir?", "{hora}... Tô com soninho, e você?"],
+  "inicio": ["Boa partida! Vou ficar quietinho torcendo.", "Tô torcendo por você!"],
+  "morte": ["Ai! Acontece, a próxima é sua.", "Respira, ainda dá!", "Tudo bem, volta com calma."],
+  "abate": ["Boa!", "Uau, que jogada!", "Já são {n}!"],
+  "vitoria": ["Ganhamos! Digo, você ganhou!", "Vitória! Dancinha!"],
+  "derrota": ["Não foi dessa vez. Você jogou bem.", "Vem cá, um copo d'água e já passa."]
+}

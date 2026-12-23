@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Zelo</title>
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{background:#4A1D4F;color:#FFF4DC;font:16px/1.4 "Baloo 2","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:minmax(96px,auto) minmax(0,1fr) auto;overflow:hidden}
+body::before{content:"";position:fixed;inset:78% 0 0;background:#34133A;z-index:-1}
+#fala{align-self:end;justify-self:center;margin:16px 16px 0;max-width:420px;background:#FFF4DC;color:#2A1230;border-radius:22px;padding:12px 18px;font-size:clamp(17px,4.6vw,22px);font-weight:600;line-height:1.25;text-align:center;position:relative;visibility:hidden}
+#fala.on{visibility:visible;animation:ab .25s ease-out}#fala::after{content:"";position:absolute;left:50%;bottom:-9px;border:10px solid transparent;border-top-color:#FFF4DC;border-bottom:0;margin-left:-10px}
+@keyframes ab{from{transform:translateY(8px) scale(.94);opacity:0}}
+#botoes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}#botoes:empty{display:none}
+button{font:inherit;font-size:16px;font-weight:600;border:0;border-radius:14px;padding:8px 16px;min-height:44px;background:#7A2E63;color:#FFF4DC;cursor:pointer}button:hover{background:#96407B}
+:focus-visible{outline:3px solid #FF6B4A;outline-offset:2px}
+#robo{width:min(92vw,62vh);height:100%;justify-self:center}
+footer{display:flex;align-items:center;gap:18px;padding:8px 16px 12px;font-size:15px}footer b{font-size:18px;font-variant-numeric:tabular-nums}
+#abrir{margin-left:auto;background:none;padding:8px 10px}#off{position:fixed;inset:auto 0 0;background:#FF6B4A;color:#2A1230;padding:12px 16px;font-weight:600}
+dialog{border:0;border-radius:22px;background:#FFF4DC;color:#2A1230;width:min(360px,92vw);padding:20px}dialog::backdrop{background:#2A1230cc}
+label{display:grid;gap:4px;margin-bottom:12px;font-weight:600}label.l{display:flex;align-items:center;gap:10px}input,select{font:inherit;padding:8px 10px;border:2px solid #7A2E63;border-radius:10px;background:#fff;color:inherit;min-height:44px}input[type=checkbox]{width:22px;min-height:22px}
+/* ajustes: janelinha comum só com o formulário */
+.ajustes body{background:#FFF4DC;display:block;overflow:auto}.ajustes body::before,.ajustes #fala,.ajustes #robo,.ajustes footer,.ajustes #off{display:none!important}
+.ajustes dialog{position:static;width:auto;margin:0}.ajustes dialog::backdrop{display:none}
+@media(max-height:380px){footer{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<script>{const m=new URLSearchParams(location.search);if(m.has('ajustes'))document.documentElement.classList.add('ajustes')}</script>
+<div id="fala" role="status"><span id="texto"></span><div id="botoes"></div></div>
+<div id="robo"></div>
+<footer><span><b id="jogo">0 min</b> de jogo</span><span><b id="estudo">0 min</b> de estudo</span><button id="abrir">Ajustes</button></footer>
+<div id="off" hidden>O Zelo está desligado. Abra o "Iniciar Zelo" de novo.</div>
+<dialog id="dlg"><form method="dialog" id="form">
+<label>Como ele te chama<input id="nome" maxlength="40" autocomplete="off"></label>
+<label>Personalidade<select id="personalidade"><option value="debochado">Debochado</option><option value="fofo">Fofo</option></select></label>
+<label>Meta de estudo por dia (min)<input id="meta" type="number" min="5" max="720"></label>
+<label>Máximo de falas por dia<input id="max" type="number" min="0" max="40"></label>
+<label class="l"><input id="som" type="checkbox">Som quando ele fala</label>
+<button value="ok">Salvar</button></form></dialog>
+<script src="/robo.js"></script>
+<script>{
+const $=(i)=>document.getElementById(i),robo=new Robo($('robo'));
+const mandar=(r,b={})=>fetch('/api/'+r,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).catch(()=>{});
+let est,falaId,audio;const ajustes=document.documentElement.classList.contains('ajustes');
+const tempo=(m)=>m<60?m+' min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');
+function bip(){try{audio??=new AudioContext();[660,880].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.11;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.17)})}catch{}}
+function mostrar(e){
+  const primeiro=!est;est=e;if(ajustes){if(primeiro)$('abrir').click();return}robo.humor(e.humor);
+  $('jogo').textContent=tempo(e.hoje.jogoMin);$('estudo').textContent=tempo(e.hoje.estudoMin);
+  const id=e.fala?.id;if(id===falaId)return;falaId=id;$('fala').classList.toggle('on',!!e.fala);
+  if(!e.fala)return;
+  $('texto').textContent=e.fala.texto;
+  $('botoes').replaceChildren(...e.fala.botoes.map(b=>{const x=document.createElement('button');x.textContent=b.texto;x.onclick=()=>mandar('resposta',{valor:b.valor});return x}));
+  if(e.ajustes.som&&!primeiro&&!['partida','obrigado','brincar'].includes(e.fala.tipo))bip();
+}
+const es=new EventSource('/api/eventos');
+es.addEventListener('estado',(m)=>{$('off').hidden=true;mostrar(JSON.parse(m.data))});
+es.addEventListener('cursor',(m)=>{const c=JSON.parse(m.data),p=robo.centro(),k=devicePixelRatio||1;
+  robo.olhar(c.x/k-(screenX+(outerWidth-innerWidth)/2+p.x),c.y/k-(screenY+outerHeight-innerHeight+p.y))});
+es.onerror=()=>{$('off').hidden=false};
+robo.aoCarinho=()=>mandar('carinho');
+$('abrir').onclick=()=>{const a=est?.ajustes;if(!a)return;$('nome').value=a.nome;$('personalidade').value=a.personalidade;$('meta').value=a.metaMin;$('max').value=a.maxFalasPorDia;$('som').checked=a.som;ajustes?$('dlg').show():$('dlg').showModal()};
+$('form').onsubmit=async()=>{await mandar('ajustes',{nome:$('nome').value.trim(),personalidade:$('personalidade').value,metaMin:+$('meta').value,maxFalasPorDia:+$('max').value,som:$('som').checked});if(ajustes)window.close()};
+}</script></body></html>

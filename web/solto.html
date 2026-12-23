@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Zelo</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:transparent;overflow:hidden;user-select:none}
+body{color:#2A1230;font:600 17px/1.25 "Baloo 2","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+#robo,#bola,#fala{position:absolute;left:0;top:0;will-change:transform}
+#robo{width:var(--tam);height:var(--tam);visibility:hidden}.z-sombra{opacity:.16}
+#bola{width:90px;height:90px;display:none;cursor:grab}#bola svg{display:block;width:90px;height:90px}
+#fala{max-width:318px;background:#FFF4DC;border-radius:18px;padding:10px 16px;text-align:center;visibility:hidden}
+#fala.on{visibility:visible}#fala::after{content:"";position:absolute;left:var(--bico,50%);bottom:-9px;margin-left:-10px;border:10px solid transparent;border-top-color:#FFF4DC;border-bottom:0}
+#botoes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}#botoes:empty{display:none}
+button{font:inherit;font-size:15px;border:0;border-radius:14px;padding:6px 12px;min-height:38px;background:#7A2E63;color:#FFF4DC;cursor:pointer}button:hover{background:#96407B}
+</style></head><body>
+<div id="bola"><svg viewBox="-45 -45 90 90"><defs><clipPath id="c"><circle r="26"/></clipPath></defs><circle r="42" fill="transparent"/>
+<g id="gira" clip-path="url(#c)"><circle r="26" fill="#FF6B4A"/><path d="M-30-9Q0-19 30-9V9Q0 19-30 9Z" fill="#FFF4DC"/><circle r="7" fill="#7A2E63"/></g><path d="M-16-13q5-7 13-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/></svg></div>
+<div id="robo"></div>
+<div id="fala" role="status"><span id="texto"></span><div id="botoes"></div></div>
+<script src="/robo.js"></script><script src="/vida.js"></script>
+<script>(async()=>{
+// A janela fica parada, cobrindo o monitor. Só o que está aqui dentro se move,
+// uma vez por quadro do monitor (60, 144, 240 Hz...).
+const $=(i)=>document.getElementById(i),raiz=document.documentElement,robo=new Robo($('robo')),fala=$('fala'),bola=$('bola');
+const mandar=(r,b={})=>fetch('/api/'+r,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).catch(()=>{});
+const c0=await zelo.corpo();raiz.style.setProperty('--tam',c0.tam+'px');
+let est=null,falaId,audio,fw=0,fh=0,mouse={x:-999,y:-999},toca=null,pega=null,rastro=[];
+const area=()=>({x:0,y:0,width:innerWidth,height:innerHeight});
+const guardar=()=>zelo.lugar(vida.x,vida.y);
+const vida=new Vida({...c0,evento:(n,a,b)=>{
+  if(n==='anim')robo.anim(a,b);else if(n==='fala')zelo.fala(a);else if(n==='parou')guardar();
+  else if(n==='bola'){bola.style.display=a?'block':'none';zelo.temBola(a)}}});
+
+function bip(){try{audio??=new AudioContext();[660,880].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.11;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.17)})}catch{}}
+const es=new EventSource('/api/eventos');
+es.addEventListener('estado',(m)=>{
+  const e=JSON.parse(m.data),primeiro=!est;est=e;robo.humor(e.humor);
+  raiz.classList.toggle('calma',e.humor==='foco'||e.atividade==='jogo'); // jogando: não gasta placa de vídeo respirando
+  if(e.fala?.id===falaId)return;falaId=e.fala?.id;fala.classList.toggle('on',!!e.fala);if(!e.fala)return;
+  $('texto').textContent=e.fala.texto;
+  $('botoes').replaceChildren(...e.fala.botoes.map(b=>{const x=document.createElement('button');x.textContent=b.texto;x.onclick=()=>mandar('resposta',{valor:b.valor});return x}));
+  fw=fala.offsetWidth;fh=fala.offsetHeight;
+  if(e.ajustes.som&&!primeiro&&!['partida','obrigado','brincar'].includes(e.fala.tipo))bip();
+});
+robo.aoCarinho=()=>mandar('carinho');
+function brincar(){if(est?.humor==='foco')return;vida.jogarBola(area());zelo.fala('brincar')}
+
+// velocidade da mão nos últimos instantes, para arremessar
+function anotar(e){rastro.push({t:e.timeStamp,x:e.clientX,y:e.clientY});if(rastro.length>40)rastro.shift()}
+function impulso(t){const r=rastro.filter(p=>t-p.t<90);if(r.length<2)return[0,0];const a=r[0],b=r.at(-1),d=Math.max(.012,(b.t-a.t)/1000);return[(b.x-a.x)/d,(b.y-a.y)/d]}
+function agarrar(el,quem){
+  el.addEventListener('pointerdown',(e)=>{if(e.button||pega)return;el.setPointerCapture(e.pointerId);el.style.cursor='grabbing';rastro=[];anotar(e);
+    const o=quem==='bola'?vida.bola:vida;if(!o)return;pega={quem,dx:e.clientX-o.x,dy:e.clientY-o.y,x0:e.clientX,y0:e.clientY,mexeu:false};
+    if(quem==='bola'){vida.pegarBola();pega.mexeu=true}zelo.arrastar(true)});
+  el.addEventListener('pointermove',(e)=>{if(pega?.quem!==quem)return;anotar(e);
+    if(!pega.mexeu&&Math.hypot(e.clientX-pega.x0,e.clientY-pega.y0)>6){pega.mexeu=true;vida.pegar();vida.anim('pendurado')}
+    const o=quem==='bola'?vida.bola:vida;if(pega.mexeu&&o){o.x=e.clientX-pega.dx;o.y=e.clientY-pega.dy}});
+  const solta=(e)=>{if(pega?.quem!==quem)return;const m=pega.mexeu;pega=null;el.style.cursor='grab';zelo.arrastar(false);
+    if(quem==='bola')vida.soltarBola(...impulso(e.timeStamp));else if(m){vida.soltar(...impulso(e.timeStamp));guardar()}};
+  el.addEventListener('pointerup',solta);el.addEventListener('pointercancel',solta);
+}
+const corpo=$('robo').querySelector('.z-tudo');agarrar(corpo,'robo');agarrar(bola,'bola');
+corpo.addEventListener('dblclick',brincar);
+addEventListener('contextmenu',(e)=>{e.preventDefault();zelo.menu()});
+zelo.aoCursor((x,y)=>{mouse={x,y}});
+zelo.aoDeslocar((dx,dy)=>{vida.x+=dx;vida.y+=dy;if(vida.bola){vida.bola.x+=dx;vida.bola.y+=dy}rastro=[]});
+zelo.aoCorpo((c)=>{if(c.energia!==vida.energia)vida.espera=2;Object.assign(vida,c);raiz.style.setProperty('--tam',c.tam+'px')});
+zelo.aoComando((o)=>{if(o==='bola')brincar();if(o==='guardar')vida.guardarBola();if(o==='canto'){vida.x=innerWidth-vida.tam*.7;vida.y=innerHeight;guardar()}});
+
+const lim=(v,a,b)=>Math.max(a,Math.min(Math.max(a,b),v));
+function sobre(){ // o que está debaixo do mouse? O resto da tela deixa o clique passar.
+  if(pega)return true;const{x,y}=mouse,t=vida.tam;
+  if(vida.bola&&Math.hypot(x-vida.bola.x,y-vida.bola.y)<44)return true;
+  if(((x-vida.x)/(t*.4))**2+((y-(vida.y-t*.45))/(t*.42))**2<1)return true;
+  return !!est?.fala&&x>fala.fx&&x<fala.fx+fw&&y>fala.fy&&y<fala.fy+fh;
+}
+let antes,quadros=0,conta=0,ult='',ultB='',ultF='',mx,my;
+function quadro(t){
+  const dt=antes===undefined?0:(t-antes)/1000;antes=t;
+  quadros++;conta+=dt;if(conta>=2){zelo.fps(Math.round(quadros/conta));quadros=conta=0}
+  const falando=est?.fala&&est.fala.tipo!=='brincar',emCima=toca&&!vida.bola;
+  vida.tick(dt,{area:area(),mouse,quieto:est?.humor==='foco'||est?.atividade==='ausente',calmo:est?.atividade==='jogo'||est?.atividade==='estudo',ocupado:!!falando||!!emCima});
+  const T=vida.tam,k=`translate3d(${(vida.x-T/2).toFixed(2)}px,${(vida.y-T).toFixed(2)}px,0)`;
+  if(k!==ult){ult=k;$('robo').style.transform=k}
+  const b=vida.bola;
+  if(b){const kb=`translate3d(${(b.x-45).toFixed(2)}px,${(b.y-45).toFixed(2)}px,0)`;if(kb!==ultB){ultB=kb;bola.style.transform=kb;$('gira').setAttribute('transform',`rotate(${(b.ang*57.3).toFixed(1)})`)}}
+  if(est?.fala){const fx=Math.round(lim(vida.x-fw/2,6,innerWidth-fw-6)),fy=Math.round(Math.max(4,vida.y-T-fh+2)),kf=fx+','+fy+','+Math.round(vida.x);
+    if(kf!==ultF){ultF=kf;fala.fx=fx;fala.fy=fy;fala.style.transform=`translate3d(${fx}px,${fy}px,0)`;fala.style.setProperty('--bico',lim(vida.x-fx,26,fw-26)+'px')}}
+  if(mouse.x!==mx||mouse.y!==my){mx=mouse.x;my=mouse.y;robo.olhar(mx-vida.x,my-(vida.y-T*.51))}
+  else if(b&&!b.presa&&Math.abs(b.vx)>40)robo.olhar(b.x-vida.x,b.y-(vida.y-T*.51));
+  const s=sobre();if(s!==toca){toca=s;zelo.tocavel(s)}
+  requestAnimationFrame(quadro);
+}
+vida.tick(0,{area:area()});$('robo').style.visibility='visible';requestAnimationFrame(quadro);
+window.__vida=vida;
+})()</script></body></html>

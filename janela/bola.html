@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><title>Bola do Zelo</title>
+<style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}svg{width:60px;height:60px;display:block;cursor:grab;user-select:none}</style>
+<svg viewBox="-30 -30 60 60"><defs><clipPath id="c"><circle r="26"/></clipPath></defs>
+<g id="g" clip-path="url(#c)"><circle r="26" fill="#FF6B4A"/><path d="M-30-9Q0-19 30-9V9Q0 19-30 9Z" fill="#FFF4DC"/><circle r="7" fill="#7A2E63"/></g><path d="M-16-13q5-7 13-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/></svg>
+<script>const g=document.getElementById('g'),s=document.querySelector('svg');zelo.aoGirar((a)=>g.setAttribute('transform','rotate('+a+')'));
+s.onpointerdown=(e)=>{if(!e.button){s.setPointerCapture(e.pointerId);zelo.bola(true)}};s.onpointerup=s.onpointercancel=()=>zelo.bola(false);
+addEventListener('contextmenu',(e)=>{e.preventDefault();zelo.menu()})</script></html>

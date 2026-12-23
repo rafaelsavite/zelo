@@ -1,0 +1,19 @@
+{
+  "jogo": ["{tempo} jogando. O PDL agradece, a coluna não.", "Já são {tempo} de jogo. Só mais uma, né? Sei.", "{tempo} seguidas. Eu sou um robô e tô cansado por você.", "Oi, {nome}. {tempo} de jogo. A grama lá fora mandou lembrança."],
+  "estudo": ["E aí, {nome}, já estudou hoje ou vai culpar o jungler?", "Pergunta rápida e dolorida: já estudou hoje?", "O diploma não vem por drop. Já estudou?"],
+  "metaEstudo": ["{tempo} de estudo hoje. Quem é você e o que fez com o {nome}?", "Meta de estudo batida: {tempo}. Tá, essa eu respeito."],
+  "estudouSim": ["Olha só. Vou fingir que não duvidei.", "Aí sim. Hoje eu não te zoo mais. Talvez."],
+  "estudouNao": ["Pelo menos foi sincero.", "Anotado. Amanhã eu cobro com juros."],
+  "estudouDepois": ["Daqui a pouco, claro. Volto em uma hora.", "Tá. Eu tenho relógio, viu?"],
+  "pausa": ["{tempo} sem levantar. A cadeira já pediu aluguel.", "Levanta, bebe água, volta. Eu cuido da mesa.", "Estica as costas aí, {nome}. Deu pra ouvir o estalo daqui."],
+  "carinho": ["Não é que eu precise... mas um carinho agora caía bem.", "Trabalho de graça. Cadê meu carinho?", "Faz tempo que ninguém passa a mão na minha cabeça. Só comentando."],
+  "obrigado": ["Tá, tá. Continua.", "Não conta pra ninguém que eu gostei.", "Hmm. Aceitável. Mais."],
+  "brincar": ["Manda. Aposto que você erra.", "Bola? Tá. Mas eu não vou pegar leve.", "Cinco minutinhos. Depois você vai estudar."],
+  "arremesso": ["EI! Eu tenho sentimentos!", "Isso vai pro relatório.", "De novo! Quer dizer... para com isso."],
+  "dormir": ["{hora}. Nada de bom acontece no PC a essa hora. Cama.", "São {hora}, {nome}. Amanhã você vai me culpar."],
+  "inicio": ["Fiquei quieto. Boa sorte, vai precisar.", "Partida começou. Tô de olho no seu farm."],
+  "morte": ["{n} no placar de mortes. Culpa do suporte, claro.", "Eu vi essa. Finge que não vi.", "Tela cinza combina com você.", "Foi lag. Com certeza foi lag."],
+  "abate": ["Opa! Essa foi de propósito?", "Tá, essa foi bonita.", "{n} abates. Não se empolga."],
+  "vitoria": ["Ganhou! Carregado, mas ganhou.", "Vitória. Para agora enquanto tá por cima."],
+  "derrota": ["Perdeu. Quer conversar ou quer dar mais uma e perder de novo?", "Derrota. Levanta, água, respira. Nada de fila no ódio."]
+}

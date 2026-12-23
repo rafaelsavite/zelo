@@ -1,0 +1,20 @@
+{
+  "name": "zelo",
+  "version": "0.4.0",
+  "description": "Robozinho de segundo monitor que cuida de você: tempo de jogo, estudo, pausas e carinho.",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "electron .",
+    "navegador": "node src/servidor.js",
+    "test": "node --test test/*.test.js",
+    "avisar": "node src/avisar.js"
+  },
+  "main": "janela/principal.js",
+  "devDependencies": {
+    "electron": "^45.8.2"
+  }
+}
