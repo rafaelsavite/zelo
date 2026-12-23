@@ -2,17 +2,20 @@
 // Janela transparente que cobre o monitor onde o Zelo está. Ela não se move:
 // quem anda é o robô dentro dela (web/solto.html), no ritmo do monitor.
 // O clique atravessa tudo que não for o robô, a bola ou o balão.
-const { app, BrowserWindow, Menu, Tray, dialog, ipcMain, nativeImage, screen, session, systemPreferences } = require('electron');
+const { app, BrowserWindow, Menu, Tray, dialog, ipcMain, screen, session, shell, systemPreferences } = require('electron');
 const fs = require('fs'), path = require('path'), net = require('net');
 
-if (!app.requestSingleInstanceLock()) { app.quit(); return; }
+const { DADOS, CONFIG, trazerDaVersaoAntiga } = require('../src/pastas');
+
+app.setAppUserModelId('br.zelo.robo'); // o mesmo appId do instalador: junta janela, atalho e ícone na barra
+trazerDaVersaoAntiga();
+app.setPath('userData', path.join(DADOS, 'electron')); // antes da trava: é ela que diz se já tem um Zelo aberto
+if (!app.requestSingleInstanceLock()) { app.quit(); return; } // o que já está aberto acena (second-instance)
 process.env.ZELO_SEM_JANELA = '1';
 app.commandLine.appendSwitch('disable-component-update');
 app.commandLine.appendSwitch('host-rules', 'MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'); // a janela só fala com este PC
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
-const DADOS = path.join(__dirname, '..', 'dados'), ARQ = path.join(DADOS, 'corpo.json');
-fs.mkdirSync(DADOS, { recursive: true });
-app.setPath('userData', path.join(DADOS, 'electron'));
+const ARQ = path.join(DADOS, 'corpo.json'), ICONE = path.join(__dirname, 'icone.ico');
 
 const TAMANHOS = { Pequeno: 170, Médio: 240, Grande: 340 };
 const novato = !fs.existsSync(ARQ);
@@ -49,23 +52,40 @@ function menu() {
     { label: 'Sempre na frente', type: 'checkbox', checked: corpo.naFrente, click: (i) => { corpo.naFrente = i.checked; guardar(); jan.setAlwaysOnTop(corpo.naFrente, 'floating'); } },
     { label: 'Voltar para o canto', click: () => jan.webContents.send('comando', 'canto') },
     { label: 'Ajustes', click: abrirAjustes },
+    // só no Zelo instalado: rodando pelo código, o Windows abriria um Electron vazio
+    ...(app.isPackaged && process.platform === 'win32' ? [{ label: 'Iniciar com o Windows', type: 'checkbox', checked: app.getLoginItemSettings().executableWillLaunchAtLogin, click: (i) => app.setLoginItemSettings({ openAtLogin: i.checked, name: 'Zelo' }) }] : []),
+    { label: 'Sobre o Zelo', click: abrirSobre },
     { type: 'separator' },
     { label: 'Fechar o Zelo', click: () => app.quit() },
   ]);
 }
 function abrirAjustes() {
   if (ajustes) return ajustes.focus();
-  ajustes = new BrowserWindow({ width: 400, height: 500, resizable: false, autoHideMenuBar: true, title: 'Ajustes do Zelo', backgroundColor: '#FFF4DC', webPreferences: { spellcheck: false } });
+  ajustes = new BrowserWindow({ width: 400, height: 500, resizable: false, autoHideMenuBar: true, title: 'Ajustes do Zelo', icon: ICONE, backgroundColor: '#FFF4DC', webPreferences: { spellcheck: false } });
   ajustes.loadURL(`http://127.0.0.1:${zelo.PORTA}/?ajustes`);
   ajustes.on('closed', () => { ajustes = null; });
 }
+let sobreAberto = false;
+async function abrirSobre() {
+  if (sobreAberto) return; sobreAberto = true;
+  const { response } = await dialog.showMessageBox({
+    title: 'Sobre o Zelo', icon: ICONE, message: `Zelo ${app.getVersion()}`, buttons: ['Fechar', 'Abrir pasta dos dados'], defaultId: 0, cancelId: 0, noLink: true,
+    detail: `Um robozinho que mora no seu monitor.\n\nSeus dados ficam só neste PC, em:\n${DADOS}\n\nCódigo aberto, licença MIT.\nElectron ${process.versions.electron}`,
+  });
+  sobreAberto = false;
+  if (response === 1) shell.openPath(DADOS);
+}
 const livre = (porta) => new Promise((ok) => { const s = net.connect(porta, '127.0.0.1'); s.on('connect', () => { s.destroy(); ok(false); }); s.on('error', () => ok(true)); });
 
+app.on('second-instance', () => { // abriram de novo: ele mostra onde está
+  if (!jan || jan.isDestroyed()) return;
+  jan.webContents.send('comando', 'oi'); zelo.cerebro.brincadeira(Date.now(), 'chamado');
+});
 app.on('window-all-closed', () => app.quit());
 app.on('will-quit', (e) => { if (zelo) { e.preventDefault(); zelo.encerrar(); } });
 app.whenReady().then(async () => {
   session.defaultSession.setSpellCheckerEnabled(false); // senão baixa dicionário da internet
-  let porta = 4777; try { porta = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8')).porta || porta; } catch {}
+  let porta = 4777; try { porta = JSON.parse(fs.readFileSync(CONFIG, 'utf8')).porta || porta; } catch {}
   if (!(await livre(Number(process.env.ZELO_PORTA) || porta))) {
     dialog.showErrorBox('Zelo', 'Já tem um Zelo aberto. Feche ele, espere uns 10 segundos e abra de novo.');
     return app.exit(1);
@@ -109,6 +129,6 @@ app.whenReady().then(async () => {
     if (x !== ux || y !== uy) { ux = x; uy = y; jan.webContents.send('cursor', x, y); }
   }, 16);
 
-  bandeja = new Tray(nativeImage.createFromPath(path.join(__dirname, 'icone.png')));
+  bandeja = new Tray(ICONE);
   bandeja.setToolTip('Zelo'); bandeja.on('click', () => bandeja.popUpContextMenu(menu())); bandeja.on('right-click', () => bandeja.popUpContextMenu(menu()));
 });

@@ -3,6 +3,9 @@
 Um robozinho que mora no seu segundo monitor. Ele te olha, conta quanto você jogou e estudou, manda você levantar da cadeira e às vezes pede carinho.
 
 ## Começar (Windows)
+**Com o instalador:** abra o `Zelo-Instalador-0.5.0.exe`. Ele cria o atalho e abre o Zelo; não precisa de Node.js. Como ainda não tem assinatura digital, o Windows pode avisar "editor desconhecido". Para ele abrir junto com o PC, marque **Iniciar com o Windows** no menu.
+
+**Pelo código:**
 1. Instale o [Node.js](https://nodejs.org) 22.12 ou mais novo.
 2. Abra o `Iniciar Zelo.bat`. Na primeira vez ele baixa a janela transparente (Electron); depois abre direto. O robô nasce no segundo monitor, se você tiver um.
 3. Para deixar com a sua cara, abra esta pasta no Claude Code e peça: **"configura o Zelo pra mim"**.
@@ -24,12 +27,15 @@ Prefere numa janela comum, com fundo? `npm run navegador`.
 - Fala por conta própria no máximo 6 vezes por dia, com 40 minutos entre uma e outra.
 
 ## Privacidade
-Ele lê o nome do programa em foco, o título da janela, o tempo sem mexer no PC e a posição do mouse. Não lê teclas, não tira print e não manda nada para a internet. A única hora em que usa a internet é para baixar o Electron na instalação. Em `dados/` ficam só os totais de minutos por dia, as respostas, a posição do robô e o perfil da janela.
+Ele lê o nome do programa em foco, o título da janela, o tempo sem mexer no PC e a posição do mouse. Não lê teclas, não tira print e não manda nada para a internet. A única hora em que usa a internet é para baixar o Electron na instalação. Em `%APPDATA%\Zelo` (no menu: Sobre o Zelo > Abrir pasta dos dados) ficam só os seus ajustes, os totais de minutos por dia, as respostas, a posição do robô e o perfil da janela.
 
 ## Outros programas podem falar por ele
 `node src/avisar.js "Deploy terminou" feliz`. Veja `PROTOCOLO.md`, que também serve para quem quiser fazer um corpo físico.
 
-## Limites da versão 0.4
+## Gerar o instalador
+`npm run instalador` cria `instalador/Zelo-Instalador-<versão>.exe`. `npm run icone` redesenha o ícone a partir do robô. Desinstalar não apaga `%APPDATA%\Zelo`.
+
+## Limites da versão 0.5
 Só Windows tem sensor de janela. Não conversa por voz e não usa IA nas falas: as frases são prontas, em `falas/`.
 
-Licença MIT.
+Licença MIT. A fonte Baloo 2 vem junto, sob a licença OFL (`web/fontes/OFL.txt`).

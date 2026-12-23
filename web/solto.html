@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>Zelo</title>
 <style>
+@font-face{font-family:"Baloo 2";src:url(/baloo2.woff2) format("woff2");font-weight:400 800}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:transparent;overflow:hidden;user-select:none}
 body{color:#2A1230;font:600 17px/1.25 "Baloo 2","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
 #robo,#bola,#fala{position:absolute;left:0;top:0;will-change:transform}
@@ -21,7 +22,8 @@ button{font:inherit;font-size:15px;border:0;border-radius:14px;padding:6px 12px;
 // uma vez por quadro do monitor (60, 144, 240 Hz...).
 const $=(i)=>document.getElementById(i),raiz=document.documentElement,robo=new Robo($('robo')),fala=$('fala'),bola=$('bola');
 const mandar=(r,b={})=>fetch('/api/'+r,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).catch(()=>{});
-const c0=await zelo.corpo();raiz.style.setProperty('--tam',c0.tam+'px');
+const c0=await zelo.corpo();await document.fonts.load('600 17px "Baloo 2"').catch(()=>{}); // antes de medir o balão
+raiz.style.setProperty('--tam',c0.tam+'px');
 let est=null,falaId,audio,fw=0,fh=0,mouse={x:-999,y:-999},toca=null,pega=null,rastro=[];
 const area=()=>({x:0,y:0,width:innerWidth,height:innerHeight});
 const guardar=()=>zelo.lugar(vida.x,vida.y);
@@ -63,7 +65,7 @@ addEventListener('contextmenu',(e)=>{e.preventDefault();zelo.menu()});
 zelo.aoCursor((x,y)=>{mouse={x,y}});
 zelo.aoDeslocar((dx,dy)=>{vida.x+=dx;vida.y+=dy;if(vida.bola){vida.bola.x+=dx;vida.bola.y+=dy}rastro=[]});
 zelo.aoCorpo((c)=>{if(c.energia!==vida.energia)vida.espera=2;Object.assign(vida,c);raiz.style.setProperty('--tam',c.tam+'px')});
-zelo.aoComando((o)=>{if(o==='bola')brincar();if(o==='guardar')vida.guardarBola();if(o==='canto'){vida.x=innerWidth-vida.tam*.7;vida.y=innerHeight;guardar()}});
+zelo.aoComando((o)=>{if(o==='bola')brincar();if(o==='oi'&&est?.humor!=='foco'&&!pega&&!vida.noAr)vida.gesto('acenar');if(o==='guardar')vida.guardarBola();if(o==='canto'){vida.x=innerWidth-vida.tam*.7;vida.y=innerHeight;guardar()}});
 
 const lim=(v,a,b)=>Math.max(a,Math.min(Math.max(a,b),v));
 function sobre(){ // o que está debaixo do mouse? O resto da tela deixa o clique passar.

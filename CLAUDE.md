@@ -6,7 +6,7 @@ Quem abriu esta pasta provavelmente quer que você **configure o robô para ela*
 ## Configurar para alguém
 1. Confira `node -v` (22.12 ou mais novo).
 2. Pergunte, em uma mensagem só: como quer ser chamado; debochado ou fofo; quais jogos joga; o que conta como estudo (sites e programas); meta de estudo por dia; lembretes fixos.
-3. Copie `config.exemplo.json` para `config.json` se ainda não existir e edite só o `config.json`. Ele recarrega sozinho em 2 segundos.
+3. Edite só o `%APPDATA%\Zelo\config.json` (se não existir, abra o Zelo uma vez ou copie o `config.exemplo.json` para lá). O `config.json` desta pasta é da versão 0.4 e só serve para a primeira migração. Ele recarrega sozinho em 2 segundos.
 4. Peça para abrir o `Iniciar Zelo.bat` (ou `npm start`) e teste com `node src/avisar.js "Oi! Tô acordado." feliz`.
 
 | Campo | O que é |
@@ -33,6 +33,8 @@ Só se a pessoa pedir. Junte (sem apagar o que já existe) em `~/.claude/setting
 ## Mexer no código
 - `src/cerebro.js`: regras e humor. Não conhece tela nem Windows. Regra nova entra aqui, com teste.
 - `src/sensores/`: o que ele enxerga. `src/servidor.js`: liga tudo. `web/`: o rosto. `janela/`: a janela transparente, arrastar, menu e bandeja. `janela/vida.js`: movimento, física e bola (só contas, com teste). O movimento roda em `web/solto.html`, um passo por quadro do monitor: não mova a janela para mover o robô, isso engasga.
+- `src/pastas.js`: onde ficam os dados da pessoa (`%APPDATA%\Zelo`; `ZELO_DADOS` troca, para testes). Nunca grave na pasta do código: instalado, ela é só leitura.
+- `npm run instalador` gera o instalador; `npm run icone` redesenha o ícone. Arquivo que precise existir fora do `app.asar` (como o `.ps1`) entra em `asarUnpack`, no `package.json`.
 - Rode `npm test` depois de mudar.
 
 ## Não negociável

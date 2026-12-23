@@ -3,13 +3,12 @@ const fs = require('fs'), path = require('path'), http = require('http');
 const { spawn } = require('child_process');
 const { Cerebro } = require('./cerebro');
 const { Partida } = require('./sensores/lol');
+const { RAIZ, DADOS, CONFIG: ARQ, trazerDaVersaoAntiga } = require('./pastas');
 
-const RAIZ = path.join(__dirname, '..'), DADOS = path.join(RAIZ, 'dados');
 const ler = (f, padrao) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return padrao; } };
 const gravar = (f, o) => { fs.writeFileSync(f + '.tmp', JSON.stringify(o, null, 2)); fs.renameSync(f + '.tmp', f); };
-fs.mkdirSync(DADOS, { recursive: true });
+trazerDaVersaoAntiga();
 
-const ARQ = path.join(RAIZ, 'config.json');
 const exemplo = ler(path.join(RAIZ, 'config.exemplo.json'));
 if (!fs.existsSync(ARQ)) gravar(ARQ, exemplo);
 function carregar() {
@@ -34,7 +33,7 @@ const mandar = (ev, d) => { for (const r of corpos) r.write(`event: ${ev}\ndata:
 cerebro.aoMudar((e) => mandar('estado', e));
 
 const PORTA = Number(process.env.ZELO_PORTA) || cerebro.config.porta;
-const WEB = { '/': ['index.html', 'text/html'], '/robo.js': ['robo.js', 'text/javascript'], '/solto': ['solto.html', 'text/html'], '/vida.js': ['../janela/vida.js', 'text/javascript'] };
+const WEB = { '/': ['index.html', 'text/html'], '/robo.js': ['robo.js', 'text/javascript'], '/solto': ['solto.html', 'text/html'], '/vida.js': ['../janela/vida.js', 'text/javascript'], '/baloo2.woff2': ['fontes/baloo2.woff2', 'font/woff2'] };
 const servidor = http.createServer((q, r) => {
   const locais = [`127.0.0.1:${PORTA}`, `localhost:${PORTA}`];
   const json = (c, o) => { r.writeHead(c, { 'content-type': 'application/json; charset=utf-8' }); r.end(JSON.stringify(o)); };
@@ -44,7 +43,7 @@ const servidor = http.createServer((q, r) => {
   const rota = q.url.split('?')[0];
   if (q.method === 'GET') {
     if (WEB[rota]) {
-      r.writeHead(200, { 'content-type': WEB[rota][1] + '; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY' });
+      r.writeHead(200, { 'content-type': WEB[rota][1] + (WEB[rota][1].startsWith('text/') ? '; charset=utf-8' : ''), 'cache-control': 'no-store', 'x-frame-options': 'DENY' });
       return r.end(fs.readFileSync(path.join(RAIZ, 'web', WEB[rota][0])));
     }
     if (rota === '/api/estado') return json(200, cerebro.estado());
@@ -90,10 +89,12 @@ servidor.on('error', (e) => {
 });
 
 // ---- sensores
+// instalado, o código fica dentro de app.asar; o PowerShell só abre arquivo de verdade
+const SENSOR = path.join(__dirname, 'sensores', 'windows.ps1').replace(/app\.asar(?=[\\/])/, 'app.asar.unpacked');
 let visto = { processo: '', titulo: '', ociosoSeg: 0 }, sensor = null;
 function abrirSensor(aoVerTelas) {
   if (process.platform !== 'win32') { console.log('Sensor de janela só existe para Windows por enquanto; o resto funciona.'); return aoVerTelas([]); }
-  sensor = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'sensores', 'windows.ps1'), '-PaiPid', String(process.pid)], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+  sensor = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', SENSOR, '-PaiPid', String(process.pid)], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
   let resto = ''; sensor.stdout.setEncoding('utf8');
   sensor.stdout.on('data', (d) => {
     const linhas = (resto + d).split(/\r?\n/); resto = linhas.pop();

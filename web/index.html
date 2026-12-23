@@ -2,6 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Zelo</title>
 <style>
+@font-face{font-family:"Baloo 2";src:url(/baloo2.woff2) format("woff2");font-weight:400 800}
 *{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
 body{background:#4A1D4F;color:#FFF4DC;font:16px/1.4 "Baloo 2","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:minmax(96px,auto) minmax(0,1fr) auto;overflow:hidden}
 body::before{content:"";position:fixed;inset:78% 0 0;background:#34133A;z-index:-1}
@@ -22,7 +23,7 @@ label{display:grid;gap:4px;margin-bottom:12px;font-weight:600}label.l{display:fl
 @media(max-height:380px){footer{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
-<script>{const m=new URLSearchParams(location.search);if(m.has('ajustes'))document.documentElement.classList.add('ajustes')}</script>
+<script>{const m=new URLSearchParams(location.search);if(m.has('ajustes')){document.documentElement.classList.add('ajustes');document.title='Ajustes do Zelo'}}</script>
 <div id="fala" role="status"><span id="texto"></span><div id="botoes"></div></div>
 <div id="robo"></div>
 <footer><span><b id="jogo">0 min</b> de jogo</span><span><b id="estudo">0 min</b> de estudo</span><button id="abrir">Ajustes</button></footer>

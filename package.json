@@ -1,7 +1,7 @@
 {
   "name": "zelo",
-  "version": "0.4.0",
-  "description": "Robozinho de segundo monitor que cuida de você: tempo de jogo, estudo, pausas e carinho.",
+  "version": "0.5.0",
+  "description": "Robozinho de monitor que cuida de você",
   "license": "MIT",
   "private": true,
   "engines": {
@@ -11,10 +11,49 @@
     "start": "electron .",
     "navegador": "node src/servidor.js",
     "test": "node --test test/*.test.js",
-    "avisar": "node src/avisar.js"
+    "avisar": "node src/avisar.js",
+    "icone": "electron ferramentas/icone.js",
+    "instalador": "node ferramentas/empacotar.js"
   },
   "main": "janela/principal.js",
   "devDependencies": {
-    "electron": "^45.8.2"
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "Zelo",
+  "author": "Rafael Savite",
+  "build": {
+    "appId": "br.zelo.robo",
+    "productName": "Zelo",
+    "copyright": "© 2026 Rafael Savite. Licença MIT.",
+    "files": [
+      "src/**",
+      "janela/*.js",
+      "janela/icone.*",
+      "web/**",
+      "falas/**",
+      "config.exemplo.json",
+      "LICENSE"
+    ],
+    "asarUnpack": [
+      "src/sensores/*.ps1"
+    ],
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ],
+    "win": {
+      "icon": "janela/icone.ico"
+    },
+    "nsis": {
+      "artifactName": "Zelo-Instalador-${version}.${ext}",
+      "oneClick": true,
+      "perMachine": false,
+      "language": "1046",
+      "shortcutName": "Zelo",
+      "createDesktopShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "include": "ferramentas/instalador.nsh"
+    }
   }
 }

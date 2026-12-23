@@ -9,6 +9,7 @@
   "carinho": ["Não é que eu precise... mas um carinho agora caía bem.", "Trabalho de graça. Cadê meu carinho?", "Faz tempo que ninguém passa a mão na minha cabeça. Só comentando."],
   "obrigado": ["Tá, tá. Continua.", "Não conta pra ninguém que eu gostei.", "Hmm. Aceitável. Mais."],
   "brincar": ["Manda. Aposto que você erra.", "Bola? Tá. Mas eu não vou pegar leve.", "Cinco minutinhos. Depois você vai estudar."],
+  "chamado": ["Já tô aberto. Aqui, ó.", "Um de mim já basta, {nome}."],
   "arremesso": ["EI! Eu tenho sentimentos!", "Isso vai pro relatório.", "De novo! Quer dizer... para com isso."],
   "dormir": ["{hora}. Nada de bom acontece no PC a essa hora. Cama.", "São {hora}, {nome}. Amanhã você vai me culpar."],
   "inicio": ["Fiquei quieto. Boa sorte, vai precisar.", "Partida começou. Tô de olho no seu farm."],
