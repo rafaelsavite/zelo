@@ -19,7 +19,7 @@ const ARQ = path.join(DADOS, 'corpo.json'), ICONE = path.join(__dirname, 'icone.
 
 const TAMANHOS = { Pequeno: 170, Médio: 240, Grande: 340 };
 const novato = !fs.existsSync(ARQ);
-let corpo = { tam: 240, naFrente: true, energia: 'normal', gravidade: true }; // px, py: ponto do chão, na área de trabalho inteira
+let corpo = { tam: 240, naFrente: true, energia: 'normal', gravidade: true, visual: 'dev' }; // px, py: ponto do chão, na área de trabalho inteira
 try { corpo = { ...corpo, ...JSON.parse(fs.readFileSync(ARQ, 'utf8')) }; } catch {}
 const guardar = () => { try { fs.writeFileSync(ARQ, JSON.stringify(corpo)); } catch {} };
 
@@ -48,6 +48,7 @@ function menu() {
     { label: temBola ? 'Guardar a bola' : 'Jogar bola', click: () => jan.webContents.send('comando', temBola ? 'guardar' : 'bola') },
     { label: 'Energia', submenu: [['quietinho', 'Quietinho (não anda)'], ['normal', 'Normal'], ['sapeca', 'Sapeca']].map(([k, label]) => ({ label, type: 'radio', checked: corpo.energia === k, click: () => mudar({ energia: k }) })) },
     { label: 'Cair no chão quando eu soltar', type: 'checkbox', checked: corpo.gravidade, click: (i) => mudar({ gravidade: i.checked }) },
+    { label: 'Visual', submenu: [['dev', 'Dev (moletom e fone)'], ['classico', 'Clássico']].map(([k, label]) => ({ label, type: 'radio', checked: corpo.visual === k, click: () => { corpo.visual = k; guardar(); abrirPagina(); } })) },
     { label: 'Tamanho', submenu: Object.entries(TAMANHOS).map(([label, tam]) => ({ label, type: 'radio', checked: corpo.tam === tam, click: () => mudar({ tam }) })) },
     { label: 'Sempre na frente', type: 'checkbox', checked: corpo.naFrente, click: (i) => { corpo.naFrente = i.checked; guardar(); jan.setAlwaysOnTop(corpo.naFrente, 'floating'); } },
     { label: 'Voltar para o canto', click: () => jan.webContents.send('comando', 'canto') },
@@ -65,6 +66,7 @@ function abrirAjustes() {
   ajustes.loadURL(`http://127.0.0.1:${zelo.PORTA}/?ajustes`);
   ajustes.on('closed', () => { ajustes = null; });
 }
+const abrirPagina = () => { temBola = arrastando = false; jan.loadURL(`http://127.0.0.1:${zelo.PORTA}/solto?visual=${corpo.visual === 'classico' ? 'classico' : 'dev'}`); };
 let sobreAberto = false;
 async function abrirSobre() {
   if (sobreAberto) return; sobreAberto = true;
@@ -112,11 +114,10 @@ app.whenReady().then(async () => {
   ipcMain.on('fps', de((n) => { fps = n; }));
   ipcMain.on('menu', de(() => menu().popup({ window: jan })));
 
-  const url = `http://127.0.0.1:${zelo.PORTA}/solto`;
-  jan.webContents.on('did-fail-load', () => setTimeout(() => jan.loadURL(url), 500));
+  jan.webContents.on('did-fail-load', () => setTimeout(abrirPagina, 500));
   jan.webContents.on('will-navigate', (e) => e.preventDefault());
   jan.once('ready-to-show', () => jan.showInactive());
-  jan.loadURL(url);
+  abrirPagina();
 
   const telaMudou = () => irPara(screen.getAllDisplays().find((d) => d.id === tela.id) || screen.getPrimaryDisplay());
   for (const n of ['display-metrics-changed', 'display-removed']) screen.on(n, telaMudou);

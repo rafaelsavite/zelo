@@ -34,10 +34,63 @@
       </g>
     </g>
     <circle cx="200" cy="318" r="13" fill="#7A2E63"/><circle class="z-luz" cx="200" cy="318" r="7" fill="#FF6B4A"/>
+    <g class="z-gorro"><path d="M124 98C134 48 170 12 212 16C244 19 264 36 270 58C256 52 246 54 240 62C243 74 243 86 240 98Z" fill="#E0313F"/><path d="M150 82C158 56 178 36 204 32" fill="none" stroke="#FF6B70" stroke-width="7" stroke-linecap="round"/><rect x="112" y="84" width="140" height="28" rx="14" fill="#FFF9EE"/><circle cx="272" cy="66" r="17" fill="#FFF9EE"/></g>
+  </g>
+  <g class="z-extras"></g></svg>`;
+
+  // Dev: traço de anime, moletom, fone e notebook. Brilho é traço translúcido, sem filtro (filtro pesa).
+  const L = '#17101C', PANO = '#383042', PANO2 = '#272030', AMA = '#FFC02E', CREME = '#FFF4DC';
+  const COD = (x, y, k, w = 5) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-14-9L-25 0L-14 9M5-15L-5 15M14-9L25 0L14 9" fill="none" stroke="#FFD84A" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const CONCHA = (x, l) => `<ellipse cx="${x + l * 9}" cy="164" rx="29" ry="49" fill="${PANO2}" stroke="${L}" stroke-width="6"/><ellipse cx="${x}" cy="164" rx="31" ry="46" fill="${AMA}" stroke="${L}" stroke-width="5"/><path d="M${x - l * 8} 125q${-l * 18} 12 ${-l * 18} 38" fill="none" stroke="#FFF0A8" stroke-width="5" stroke-linecap="round"/><ellipse cx="${x + l}" cy="164" rx="22" ry="35" fill="#211A2B" stroke="${L}" stroke-width="3"/>${COD(x + l, 164, .62, 6)}`;
+  const PERNA = (x, c) => `<g class="${c}"><path d="M${x - 21} 336h42v30h-42Z" fill="${PANO2}" stroke="${L}" stroke-width="5" stroke-linejoin="round"/><path d="M${x - 31} 384c-2-22 10-32 31-32s33 10 31 32Z" fill="#5B35A8" stroke="${L}" stroke-width="5" stroke-linejoin="round"/><path d="M${x - 17} 378c0-12 6-16 17-16s17 4 17 16Z" fill="${CREME}"/><rect x="${x - 34}" y="377" width="68" height="13" rx="6.5" fill="${CREME}" stroke="${L}" stroke-width="4"/></g>`;
+  const BRACO = (l, c) => { const p = (a, b) => `${200 + l * a} ${b}`; return `<g class="${c}" fill="none" stroke-linecap="round"><path d="M${p(66, 288)}Q${p(92, 300)} ${p(94, 330)}" stroke="${L}" stroke-width="40"/><path d="M${p(66, 288)}Q${p(92, 300)} ${p(94, 330)}" stroke="${PANO}" stroke-width="30"/><path d="M${p(88, 307)}L${p(93, 322)}" stroke="${AMA}" stroke-width="30" stroke-linecap="butt"/><path d="M${p(94, 329)}v2" stroke="${PANO2}" stroke-width="30"/></g>`; };
+  const SOLA = (x, g) => `<g transform="rotate(${g} ${x} 356)"><ellipse cx="${x}" cy="356" rx="31" ry="37" fill="#5B35A8" stroke="${L}" stroke-width="5"/><ellipse cx="${x}" cy="357" rx="27" ry="32" fill="${CREME}"/><ellipse cx="${x}" cy="358" rx="21" ry="26" fill="#3A2B5C" stroke="${L}" stroke-width="3"/><path d="M${x - 17} 352h34M${x - 18} 364h36" stroke="${L}" stroke-width="3"/></g>`;
+  const DEV = `<svg viewBox="0 0 400 420" role="img" aria-label="Zelo, um robozinho de moletom e fone" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="zd-corpo"><path d="M200 46c86 0 140 42 140 112 0 72-56 110-140 110S60 230 60 158C60 88 114 46 200 46Z"/></clipPath>
+    <clipPath id="zd-visor"><path d="M150 104h100c42 0 60 24 60 62 0 44-22 68-62 72-32 4-64 4-96 0-40-4-62-28-62-72 0-38 18-62 60-62Z"/></clipPath>
+  </defs>
+  <ellipse class="z-sombra" cx="200" cy="392" rx="112" ry="12" fill="#000" opacity=".22"/>
+  <g class="z-tudo">
+    <g class="z-pernas">${PERNA(162, 'z-perna-e')}${PERNA(238, 'z-perna-d')}</g>
+    <path d="M132 262C112 296 116 340 130 354q70 12 140 0c14-14 18-58-2-92Z" fill="${PANO}" stroke="${L}" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M252 282c12 22 12 48 4 68l14 4c14-14 18-58-2-92Z" fill="${PANO2}"/>
+    <path d="M100 236C92 276 142 304 200 304s108-28 100-68Z" fill="${PANO2}" stroke="${L}" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M112 270c18 18 50 26 88 26s70-8 88-26" fill="none" stroke="#57496A" stroke-width="5" stroke-linecap="round"/>
+    <path d="M172 292v30M228 292v26" stroke="${L}" stroke-width="10" stroke-linecap="round"/><path d="M172 292v30M228 292v26" stroke="${CREME}" stroke-width="5" stroke-linecap="round"/>
+    ${COD(200, 332, .8)}
+    <g class="z-antena"><path d="M200 50C197 30 206 18 224 12" fill="none" stroke="${L}" stroke-width="15" stroke-linecap="round"/><path d="M200 50C197 30 206 18 224 12" fill="none" stroke="#6B3FB5" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="240" cy="6" rx="32" ry="22" transform="rotate(-20 240 6)" fill="#FFD84A" opacity=".28"/><ellipse cx="240" cy="6" rx="21" ry="12.5" transform="rotate(-20 240 6)" fill="#FFF3B0" stroke="#FFC02E" stroke-width="4"/></g>
+    <path d="M200 46c86 0 140 42 140 112 0 72-56 110-140 110S60 230 60 158C60 88 114 46 200 46Z" fill="${AMA}"/>
+    <g clip-path="url(#zd-corpo)">
+      <path d="M60 130c6 74 62 112 140 112s134-34 142-104v140H56Z" fill="#EE9A1C"/>
+      <path d="M118 96c14-16 32-23 54-26" fill="none" stroke="#FFF0A8" stroke-width="11" stroke-linecap="round"/><path d="M272 78l16 9" stroke="#FFF0A8" stroke-width="8" stroke-linecap="round"/>
+    </g>
+    <path d="M200 46c86 0 140 42 140 112 0 72-56 110-140 110S60 230 60 158C60 88 114 46 200 46Z" fill="none" stroke="${L}" stroke-width="6"/>
+    <path d="M58 140C62 76 118 42 200 42s138 34 142 98" fill="none" stroke="${L}" stroke-width="24" stroke-linecap="round"/><path d="M58 140C62 76 118 42 200 42s138 34 142 98" fill="none" stroke="${PANO}" stroke-width="14" stroke-linecap="round"/><path d="M92 82C116 56 154 42 200 41" fill="none" stroke="#6A5A80" stroke-width="4" stroke-linecap="round"/>
+    <g class="z-rosto"><g transform="translate(24 26) scale(.88)">
+      <path d="M150 104h100c42 0 60 24 60 62 0 44-22 68-62 72-32 4-64 4-96 0-40-4-62-28-62-72 0-38 18-62 60-62Z" fill="#120A1C"/>
+      <g clip-path="url(#zd-visor)">
+        <path d="M90 206c60 30 160 30 220-4v44H90Z" fill="#23152F"/>
+        <g class="z-olhar"><g transform="translate(0 -30)">
+          <g class="z-bochechas"><ellipse cx="124" cy="233" rx="17" ry="9" fill="#FF5A4E"/><ellipse cx="276" cy="233" rx="17" ry="9" fill="#FF5A4E"/><path d="M116 230l7-2M268 230l7-2" stroke="#FFB3A3" stroke-width="3" stroke-linecap="round"/></g>
+          <g class="z-abertos"><g class="z-oe"><rect x="133" y="158" width="50" height="70" rx="25" fill="#FFB648" opacity=".28"/><rect x="138" y="163" width="40" height="60" rx="20" fill="${CREME}"/></g><g class="z-od"><rect x="217" y="158" width="50" height="70" rx="25" fill="#FFB648" opacity=".28"/><rect x="222" y="163" width="40" height="60" rx="20" fill="${CREME}"/></g></g>
+          <g class="z-arcos" fill="${CREME}" stroke-linejoin="round"><path d="M132 212C132 168 184 164 188 209Q184 217 177 212C168 188 152 190 144 212Q138 219 132 212Z" stroke="#FFB648" stroke-opacity=".3" stroke-width="7"/><path d="M212 209C216 164 268 168 268 212Q262 219 256 212C248 190 232 188 223 212Q216 217 212 209Z" stroke="#FFB648" stroke-opacity=".3" stroke-width="7"/><path d="M132 212C132 168 184 164 188 209Q184 217 177 212C168 188 152 190 144 212Q138 219 132 212Z"/><path d="M212 209C216 164 268 168 268 212Q262 219 256 212C248 190 232 188 223 212Q216 217 212 209Z"/></g>
+          <g class="z-fechados" fill="none" stroke="${CREME}" stroke-width="10" stroke-linecap="round"><path d="M136 200q22 19 44 0"/><path d="M220 200q22 19 44 0"/></g>
+          <rect class="z-pe" x="122" y="110" width="70" height="52" fill="#120A1C"/><rect class="z-pd" x="208" y="110" width="70" height="52" fill="#120A1C"/>
+          <path class="z-boca" fill="none" stroke="${CREME}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </g></g>
+      </g>
+      <path d="M150 104h100c42 0 60 24 60 62 0 44-22 68-62 72-32 4-64 4-96 0-40-4-62-28-62-72 0-38 18-62 60-62Z" fill="none" stroke="${L}" stroke-width="6"/>
+    </g></g>
+    ${CONCHA(50, 1)}${CONCHA(350, -1)}
+    ${BRACO(-1, 'z-braco-e')}${BRACO(1, 'z-braco-d')}
+    <g class="z-note">${SOLA(124, -12)}${SOLA(276, 12)}<path d="M146 296h108q8 0 9 8l7 62q1 8-8 8H138q-9 0-8-8l7-62q1-8 9-8Z" fill="#2E2638" stroke="${L}" stroke-width="6" stroke-linejoin="round"/><path d="M148 301h104" stroke="#FFC02E" stroke-width="3" stroke-linecap="round" opacity=".8"/>${COD(200, 336, 1)}<rect x="122" y="372" width="156" height="13" rx="6" fill="#4A3F58" stroke="${L}" stroke-width="5"/></g>
+    <g transform="translate(8 2) rotate(-24 110 80) scale(.8)"><g class="z-gorro"><path d="M124 98C134 48 170 12 212 16C244 19 264 36 270 58C256 52 246 54 240 62C243 74 243 86 240 98Z" fill="#E0313F"/><path d="M150 82C158 56 178 36 204 32" fill="none" stroke="#FF6B70" stroke-width="7" stroke-linecap="round"/><rect x="112" y="84" width="140" height="28" rx="14" fill="#FFF9EE"/><circle cx="272" cy="66" r="17" fill="#FFF9EE"/></g></g>
   </g>
   <g class="z-extras"></g></svg>`;
   const CSS = `.zelo svg{width:100%;height:100%;display:block;overflow:visible;touch-action:none;user-select:none}
-  .zelo *{transform-box:fill-box}.z-rosto,.z-olhar{transform-box:view-box!important}
+  .zelo *{transform-box:fill-box}.z-rosto,.z-olhar{transform-box:view-box!important}.zelo [transform]{transform-box:view-box;transform-origin:0 0}
   .z-tudo{transform-origin:50% 100%}
   .z-antena{transform-box:view-box!important;transform-origin:200px 84px}
   .z-pe,.z-pd{transform-origin:50% 50%;transition:transform .25s}.z-oe,.z-od{transform-origin:50% 50%;transition:transform .12s}
@@ -57,6 +110,9 @@
   [data-h=bravo] .z-pe{transform:translateY(18px) rotate(20deg)}[data-h=bravo] .z-pd{transform:translateY(18px) rotate(-20deg)}
   [data-h=triste] .z-pe,[data-h=carente] .z-pe{transform:translateY(12px) rotate(-18deg)}[data-h=triste] .z-pd,[data-h=carente] .z-pd{transform:translateY(12px) rotate(18deg)}
   [data-h=foco] .z-pe,[data-h=foco] .z-pd{transform:translateY(20px)}
+  .z-gorro{display:none}[data-festa=natal] .z-gorro{display:block}[data-festa=natal]:not(.dev) .z-antena{display:none}
+  .dev .z-antena{transform-origin:200px 50px}.dev .z-bochechas{opacity:1}.dev[data-h=bravo] .z-bochechas,.dev[data-h=foco] .z-bochechas{opacity:0}
+  .z-note{display:none}[data-pose=notebook]:not([data-a]) .z-note{display:block}[data-pose=notebook]:not([data-a]) .z-pernas{display:none}
   .z-perna-e,.z-perna-d{transform-origin:50% 0}.z-braco-e{transform-origin:85% 5%}.z-braco-d{transform-origin:15% 5%}
   @keyframes z-passo{0%,100%{transform:none}25%{transform:translateY(-16px) rotate(10deg)}50%{transform:none}}
   @keyframes z-ginga{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
@@ -88,9 +144,11 @@
   const BOCA = { normal: 'M189 236q11 8 22 0', feliz: 'M182 230q18 24 36 0', carinho: 'M186 234q7 9 14 0q7 9 14 0', triste: 'M188 244q12-11 24 0', carente: 'M190 242q10-8 20 0', bravo: 'M186 241h28', surpreso: 'M194 239a6 6 0 1 0 12 0a6 6 0 1 0-12 0', sono: 'M194 240q6 4 12 0', foco: 'M191 239h18' };
 
   class Robo {
-    constructor(el) {
+    constructor(el, visual = 'dev') {
       if (!document.getElementById('z-css')) { const s = document.createElement('style'); s.id = 'z-css'; s.textContent = CSS; document.head.append(s); }
-      el.classList.add('zelo'); el.innerHTML = SVG; this.el = el;
+      const dev = visual !== 'classico'; el.classList.add('zelo'); el.classList.toggle('dev', dev); el.innerHTML = dev ? DEV : SVG; this.el = el;
+      this.cores = { sono: dev ? '#FFD84A' : '#FFF4DC', coracao: '#FF6B4A' };
+      this.enfeitar(); setInterval(() => this.enfeitar(), 3600e3);
       this.$ = (c) => el.querySelector(c);
       this.x = this.y = this.ax = this.ay = 0; this.ultimoOlhar = 0; this.aoCarinho = null;
       this.humor('normal');
@@ -117,6 +175,7 @@
       setTimeout(piscar, 1800);
       this.ouvirCarinho();
     }
+    enfeitar(d = new Date()) { if (d.getMonth() === 11) this.el.dataset.festa = 'natal'; else delete this.el.dataset.festa; } // dezembro: gorro
     mover(c, v) { if (this.escrito[c] !== v) { this.escrito[c] = v; this.$(c).style.transform = v; } }
     respirar(s) {
       if (this.calmo.matches || this.h === 'foco' || this.el.closest('.calma')) { this.mover('.z-tudo', ''); return this.mover('.z-antena', ''); }
@@ -129,8 +188,8 @@
       if (h === this.h) return;
       this.h = h; this.el.dataset.h = h; this.$('.z-boca').setAttribute('d', BOCA[h]);
       clearInterval(this.loop);
-      if (h === 'sono') this.loop = setInterval(() => this.subir('z', '#FFF4DC'), 2600);
-      if (h === 'carinho') { this.subir('♥', '#FF6B4A'); this.loop = setInterval(() => this.subir('♥', '#FF6B4A'), 550); }
+      if (h === 'sono') this.loop = setInterval(() => this.subir('z', this.cores.sono), 2600);
+      if (h === 'carinho') { this.subir('♥', this.cores.coracao); this.loop = setInterval(() => this.subir('♥', this.cores.coracao), 550); }
     }
     // Movimento do corpo, por cima do humor. '' = parado. ms = volta sozinho.
     anim(nome, dir = 1, ms = 0) {

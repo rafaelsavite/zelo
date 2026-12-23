@@ -7,12 +7,11 @@ const RAIZ = path.join(__dirname, '..'), TAMANHOS = [16, 20, 24, 32, 40, 48, 64,
 async function desenhar(tamanhos) { // roda dentro da página
   const div = document.createElement('div'); new window.Robo(div);
   const svg = div.querySelector('svg');
-  svg.querySelectorAll('.z-arcos,.z-fechados,.z-bochechas,.z-sombra,.z-extras').forEach((e) => e.remove());
+  svg.querySelectorAll('.z-arcos,.z-fechados,.z-bochechas,.z-sombra,.z-extras,.z-gorro,.z-note').forEach((e) => e.remove());
   const saida = [];
   for (const t of tamanhos) {
-    // pequeno: chega mais perto e engrossa a boca, para o rosto continuar legível
-    svg.setAttribute('viewBox', t <= 32 ? '28 8 344 384' : '4 4 392 392');
-    svg.setAttribute('preserveAspectRatio', t <= 32 ? 'none' : 'xMidYMid meet');
+    // pequeno: mostra só o busto e engrossa a boca, para o rosto continuar legível
+    svg.setAttribute('viewBox', t <= 32 ? '10 -60 380 380' : '-6 -18 412 412');
     svg.querySelector('.z-boca').setAttribute('stroke-width', t <= 32 ? 12 : 7);
     svg.setAttribute('width', t); svg.setAttribute('height', t);
     const img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)); await img.decode();

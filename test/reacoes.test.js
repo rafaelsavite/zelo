@@ -19,6 +19,11 @@ t.test('reage ao abrir LoL, Claude (app, site e terminal) e Antigravity', () => 
   }
   const z = novo(); z.passar(5, { processo: 'Code', titulo: 'CLAUDE.md - zelo' }); a.equal(z.reacoes().length, 0);
 });
+t.test('senta com o notebook no Claude e levanta ao sair', () => {
+  const z = novo(), poses = []; z.c.aoMudar((x) => { if (x.pose !== poses.at(-1)) poses.push(x.pose); });
+  z.passar(3, { processo: 'claude' }); a.equal(z.c.estado(z.agora).pose, 'notebook'); z.passar(1, {}); z.passar(2, { processo: 'LeagueClientUx' }); a.equal(z.c.estado(z.agora).pose, '');
+  a.deepEqual(poses.filter(Boolean), ['notebook']); a.equal(poses.at(-1), '');
+});
 t.test('Alt+Tab não dispara, e trocar de programa não faz ele repetir', () => {
   const z = novo(); for (let i = 0; i < 20; i++) { z.passar(1 / 30, { processo: 'claude' }); z.passar(1, {}); } a.equal(z.reacoes().length, 0);
   for (let i = 0; i < 10; i++) { z.passar(2, { processo: 'claude' }); z.passar(2, {}); } a.equal(z.reacoes().length, 1);

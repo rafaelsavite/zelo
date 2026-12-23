@@ -3,7 +3,7 @@
 Um robozinho que mora no seu segundo monitor. Ele te olha, conta quanto você jogou e estudou, manda você levantar da cadeira e às vezes pede carinho.
 
 ## Começar (Windows)
-**Com o instalador:** abra o `Zelo-Instalador-0.6.0.exe`. Ele cria o atalho e abre o Zelo; não precisa de Node.js. Como ainda não tem assinatura digital, o Windows pode avisar "editor desconhecido". Para ele abrir junto com o PC, marque **Iniciar com o Windows** no menu.
+**Com o instalador:** abra o `Zelo-Instalador-0.7.0.exe`. Ele cria o atalho e abre o Zelo; não precisa de Node.js. Como ainda não tem assinatura digital, o Windows pode avisar "editor desconhecido". Para ele abrir junto com o PC, marque **Iniciar com o Windows** no menu.
 
 **Pelo código:**
 1. Instale o [Node.js](https://nodejs.org) 22.12 ou mais novo.
@@ -13,6 +13,8 @@ Um robozinho que mora no seu segundo monitor. Ele te olha, conta quanto você jo
 **Arrastar:** segure e puxe. **Carinho:** esfregue o mouse sem apertar. **Menu:** botão direito nele, ou o ícone perto do relógio (tamanho, sempre na frente, ajustes, fechar).
 
 **Cutucar:** um clique. **Brincar:** dois cliques nele e aparece uma bola. Arremesse: ele corre atrás e chuta. Você também pode arremessar o próprio Zelo.
+
+**Visual** (no menu): dev (moletom, fone e traço de anime) ou clássico. No Claude e no Antigravity, ele senta com o notebook. Em dezembro ele usa gorro de Natal.
 
 **Energia** (no menu): quietinho não anda, normal passeia de vez em quando, sapeca apronta a cada poucos segundos e corre atrás do mouse. Ele não sai do monitor em que está, anda no ritmo do seu monitor (60, 144, 240 Hz), sossega quando você joga ou estuda e para tudo durante a partida de LoL.
 
@@ -38,7 +40,7 @@ Ele lê o nome do programa em foco, o título da janela, o tempo sem mexer no PC
 ## Gerar o instalador
 `npm run instalador` cria `instalador/Zelo-Instalador-<versão>.exe`. `npm run icone` redesenha o ícone a partir do robô. Desinstalar não apaga `%APPDATA%\Zelo`.
 
-## Limites da versão 0.6
+## Limites da versão 0.7
 Só Windows tem sensor de janela. Não conversa por voz e não usa IA nas falas: as frases são prontas, em `falas/`.
 
 Licença MIT. A fonte Baloo 2 vem junto, sob a licença OFL (`web/fontes/OFL.txt`).

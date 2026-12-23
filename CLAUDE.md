@@ -17,7 +17,7 @@ Quem abriu esta pasta provavelmente quer que você **configure o robô para ela*
 | `lembretes` | `{ "hora": "14:00", "texto": "Remédio", "dias": [1,2,3,4,5] }` (0 = domingo; sem `dias` = todo dia) |
 | `maxFalasPorDia`, `intervaloMinimoMin` | freio das falas espontâneas; lembretes e avisos não contam |
 | `reagir`, `maxReacoesPorDia` | liga as reações a programas, volta e "oi" do dia; limite separado do `maxFalasPorDia` |
-| `reacoes` | `{ "id": "lol", "processos": ["LeagueClientUx"], "titulos": [], "gesto": "danca" }`. Cada `id` precisa das falas `abrir:id` e `ficar:id` em `falas/*.json`. Gestos: acenar, danca, cambalhota, pular, espreguicar |
+| `reacoes` | `{ "id": "lol", "processos": ["LeagueClientUx"], "titulos": [], "gesto": "danca", "pose": "" }` (`pose`: só `notebook`, por enquanto). Cada `id` precisa das falas `abrir:id` e `ficar:id` em `falas/*.json`. Gestos: acenar, danca, cambalhota, pular, espreguicar |
 | `horaDormir` | de que hora da madrugada em diante ele manda dormir (até as 5h) |
 
 Frases ficam em `falas/*.json`. Um arquivo novo ali vira uma personalidade nova: use as mesmas chaves dos existentes (`chave@momento` soma falas naquele momento: manha, tarde, noite, madrugada, fds, segunda, sexta, muito) e acrescente a opção em `web/index.html`.
@@ -35,6 +35,7 @@ Só se a pessoa pedir. Junte (sem apagar o que já existe) em `~/.claude/setting
 ## Mexer no código
 - `src/cerebro.js`: regras e humor. Não conhece tela nem Windows. Regra nova entra aqui, com teste.
 - `src/sensores/`: o que ele enxerga. `src/servidor.js`: liga tudo. `web/`: o rosto. `janela/`: a janela transparente, arrastar, menu e bandeja. `janela/vida.js`: movimento, física e bola (só contas, com teste). O movimento roda em `web/solto.html`, um passo por quadro do monitor: não mova a janela para mover o robô, isso engasga.
+- Os dois visuais (`SVG` clássico e `DEV`, em `web/robo.js`) usam as mesmas classes `z-*`, que as animações e humores esperam. Brilho é traço translúcido, nunca filtro. Enfeites de data entram em `Robo.enfeitar`.
 - Peso: parado, o robô não pode redesenhar na taxa do monitor. Nada de animação CSS infinita em humor que dura; respiração e olhar ficam em `Robo.passo`, e `Vida.mexendo` diz se a página precisa de quadros.
 - `src/pastas.js`: onde ficam os dados da pessoa (`%APPDATA%\Zelo`; `ZELO_DADOS` troca, para testes). Nunca grave na pasta do código: instalado, ela é só leitura.
 - `npm run instalador` gera o instalador; `npm run icone` redesenha o ícone. Arquivo que precise existir fora do `app.asar` (como o `.ps1`) entra em `asarUnpack`, no `package.json`.

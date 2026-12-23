@@ -36,12 +36,12 @@ class Cerebro {
     this.historico = historico; this.relogio = agora;
     this.ausenteDesde = 0; this.ultimoOi = 0; this.ultimaDoMundo = 0;
     this.progs = {}; this.progAtual = ''; this.progDesde = 0; // só na memória: não grava que programas você usa
-    this.arremessos = []; this.toques = []; this.emburradoAte = 0;
+    this.poseAtual = ''; this.arremessos = []; this.toques = []; this.emburradoAte = 0;
     this.dia = salvo && salvo.dia === diaDe(agora) ? { ...this.diaNovo(agora), ...salvo } : this.diaNovo(agora);
   }
   diaNovo(agora) { return { dia: diaDe(agora), jogo: 0, estudo: 0, ativo: 0, falas: 0, carinhos: 0, estudou: null, feitos: {}, adiarEstudo: 0, reacoes: 0 }; }
   aoMudar(f) { this.ouvintes.push(f); }
-  avisarMudanca() { for (const f of this.ouvintes) f(this.estado()); }
+  avisarMudanca() { for (const f of this.ouvintes) f(this.estado(this.relogio)); }
 
   frase(tipo, vars = {}, extras = []) {
     const todas = this.falas[this.config.personalidade] || this.falas.fofo;
@@ -64,6 +64,7 @@ class Cerebro {
   }
   dizer(agora, texto, { humor = 'normal', botoes = [], seg = 14, conta = true, tipo = '', gesto = '' } = {}) {
     if (!texto) return;
+    this.relogio = agora;
     this.fala = { id: `${agora}-${Math.floor(this.aleatorio() * 1e6)}`, texto, botoes, tipo, gesto };
     this.falaAte = agora + (botoes.length ? 180 : seg) * 1000;
     this.humorTemp = { humor, ate: this.falaAte };
@@ -131,7 +132,7 @@ class Cerebro {
     this.relogio = agora;
     seg = Math.max(0, Math.min(seg, 10)); // PC que dormiu não vira 8h de jogo
     if (this.dia.dia !== diaDe(agora)) { this.aoVirarDia?.(this.dia); this.dia = this.diaNovo(agora); }
-    const antes = this.humor(agora);
+    const antes = this.humor(agora), poseAntes = this.poseAtual;
     if (this.fala && agora > this.falaAte) this.fala = null;
 
     this.atividade = this.classificar(s);
@@ -156,7 +157,7 @@ class Cerebro {
 
     this.regras(agora);
     this.mundo(agora, s, seg, voltouDepoisDe);
-    if (antes !== this.humor(agora) || estavaAusente !== this.ausente) this.avisarMudanca();
+    if (antes !== this.humor(agora) || poseAntes !== this.pose(agora) || estavaAusente !== this.ausente) this.avisarMudanca();
   }
 
   regras(agora) {
@@ -229,6 +230,11 @@ class Cerebro {
     this.toques = [...this.toques.filter((t) => agora - t < 12e3), ...Array(Math.max(1, Math.min(vezes || 1, 10))).fill(agora)];
     this.brincadeira(agora, this.toques.length >= 4 || vezes >= 3 || this.emburrado(agora) ? 'cutucadaDemais' : 'cutucada');
   }
+  // Acompanha o que você faz: no Claude ou no Antigravity, ele senta com o notebook.
+  pose(agora) {
+    const r = this.config.reagir && !this.ausente && !this.emPartida && agora - this.progDesde >= 3000 && (this.config.reacoes || []).find((x) => x.id === this.progAtual);
+    return (this.poseAtual = (r && r.pose) || '');
+  }
   emburrado(agora) { return agora < this.emburradoAte; }
   responder(agora, valor) {
     this.relogio = agora;
@@ -261,7 +267,7 @@ class Cerebro {
   }
   estado(agora = Date.now()) {
     return {
-      emburrado: this.emburrado(agora), animado: this.dia.carinhos >= 5 && !this.emburrado(agora), // 5 carinhos deixam o dia dele mais animado
+      pose: this.pose(agora), emburrado: this.emburrado(agora), animado: this.dia.carinhos >= 5 && !this.emburrado(agora), // 5 carinhos deixam o dia dele mais animado
       humor: this.humor(agora), fala: this.fala, atividade: this.ausente ? 'ausente' : this.atividade,
       hoje: { jogoMin: Math.floor(this.dia.jogo / 60), estudoMin: Math.floor(this.dia.estudo / 60), ativoMin: Math.floor(this.dia.ativo / 60), carinhos: this.dia.carinhos },
       ajustes: { nome: this.config.nome, personalidade: this.config.personalidade, som: this.config.som, reagir: this.config.reagir, metaMin: this.config.estudo.metaMin, maxFalasPorDia: this.config.maxFalasPorDia },
