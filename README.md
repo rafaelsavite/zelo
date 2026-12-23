@@ -4,7 +4,6 @@
 
 **Um robozinho que mora no seu monitor e cuida de você.**
 
-[![Testes](https://github.com/rafaelsavite/zelo/actions/workflows/testes.yml/badge.svg)](https://github.com/rafaelsavite/zelo/actions/workflows/testes.yml)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-FFC02E)](LICENSE)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-5B35A8)
 
