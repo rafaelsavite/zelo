@@ -11,5 +11,8 @@ contextBridge.exposeInMainWorld('zelo', {
   arrastar: (v) => ipc.send('arrastar', !!v),
   fps: (n) => ipc.send('fps', +n),
   menu: () => ipc.send('menu'),
-  aoCursor: ouvir('cursor'), aoDeslocar: ouvir('deslocar'), aoCorpo: ouvir('corpo'), aoComando: ouvir('comando'),
+  aoCursor: ouvir('cursor'),
+  aoDeslocar: ouvir('deslocar'),
+  aoCorpo: ouvir('corpo'),
+  aoComando: ouvir('comando'),
 });

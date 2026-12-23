@@ -1,7 +1,9 @@
 // O rosto do Zelo. Recebe humor e direção do olhar, não sabe de mais nada.
 // Humores: normal feliz triste bravo surpreso sono carente carinho foco
 (() => {
+  // Chapéu de festa, usado nos dois visuais.
   const FESTA = `<g class="z-festa"><g transform="translate(118 64) rotate(-24)" stroke="#17101C" stroke-width="5" stroke-linejoin="round"><path d="M-44 0L0-104L44 0Q0 18-44 0Z" fill="#6B3FB5"/><path d="M-32-28Q2-14 32-28L22-52Q0-42-22-52Z" fill="#FFC02E" stroke-width="3"/><path d="M-14-70Q0-64 14-70L0-104Z" fill="#FF6FBE" stroke-width="3"/><g fill="#5CFFE4" stroke="none"><circle cx="-20" cy="-8" r="5"/><circle cx="4" cy="-4" r="5"/><circle cx="26" cy="-9" r="5"/></g><circle cy="-106" r="15" fill="#FFF4DC" stroke-width="4"/></g></g>`;
+  // Visual clássico.
   const SVG = `<svg viewBox="0 0 400 420" role="img" aria-label="Zelo, um robozinho" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <clipPath id="z-corpo"><path d="M200 74c92 0 142 46 142 142 0 98-48 150-142 150S58 314 58 216C58 120 108 74 200 74Z"/></clipPath>
@@ -40,14 +42,26 @@
   <g class="z-extras"></g></svg>`;
 
   // Dev: traço de anime, moletom, fone e notebook. Brilho é traço translúcido, sem filtro (filtro pesa).
-  const L = '#17101C', PANO = '#383042', PANO2 = '#272030', AMA = '#FFC02E', CREME = '#FFF4DC';
-  const COD = (x, y, k, w = 5) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-14-9L-25 0L-14 9M5-15L-5 15M14-9L25 0L14 9" fill="none" stroke="#FFD84A" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const CONCHA = (x, l) => `<ellipse cx="${x + l * 9}" cy="164" rx="29" ry="49" fill="${PANO2}" stroke="${L}" stroke-width="6"/><ellipse cx="${x}" cy="164" rx="31" ry="46" fill="${AMA}" stroke="${L}" stroke-width="5"/><path d="M${x - l * 8} 125q${-l * 18} 12 ${-l * 18} 38" fill="none" stroke="#FFF0A8" stroke-width="5" stroke-linecap="round"/><ellipse cx="${x + l}" cy="164" rx="22" ry="35" fill="#211A2B" stroke="${L}" stroke-width="3"/>${COD(x + l, 164, .62, 6)}`;
-  const PERNA = (x, c) => `<g class="${c}"><path d="M${x - 21} 336h42v30h-42Z" fill="${PANO2}" stroke="${L}" stroke-width="5" stroke-linejoin="round"/><path d="M${x - 31} 384c-2-22 10-32 31-32s33 10 31 32Z" fill="#5B35A8" stroke="${L}" stroke-width="5" stroke-linejoin="round"/><path d="M${x - 17} 378c0-12 6-16 17-16s17 4 17 16Z" fill="${CREME}"/><rect x="${x - 34}" y="377" width="68" height="13" rx="6.5" fill="${CREME}" stroke="${L}" stroke-width="4"/></g>`;
+  const L = '#17101C',
+    PANO = '#383042',
+    PANO2 = '#272030',
+    AMA = '#FFC02E',
+    CREME = '#FFF4DC';
+  // Peças do visual dev: símbolo </>, concha do fone, perna, sorvete, braço e sola do tênis.
+  const COD = (x, y, k, w = 5) =>
+    `<path transform="translate(${x} ${y}) scale(${k})" d="M-14-9L-25 0L-14 9M5-15L-5 15M14-9L25 0L14 9" fill="none" stroke="#FFD84A" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const CONCHA = (x, l) =>
+    `<ellipse cx="${x + l * 9}" cy="164" rx="29" ry="49" fill="${PANO2}" stroke="${L}" stroke-width="6"/><ellipse cx="${x}" cy="164" rx="31" ry="46" fill="${AMA}" stroke="${L}" stroke-width="5"/><path d="M${x - l * 8} 125q${-l * 18} 12 ${-l * 18} 38" fill="none" stroke="#FFF0A8" stroke-width="5" stroke-linecap="round"/><ellipse cx="${x + l}" cy="164" rx="22" ry="35" fill="#211A2B" stroke="${L}" stroke-width="3"/>${COD(x + l, 164, 0.62, 6)}`;
+  const PERNA = (x, c) =>
+    `<g class="${c}"><path d="M${x - 21} 336h42v30h-42Z" fill="${PANO2}" stroke="${L}" stroke-width="5" stroke-linejoin="round"/><path d="M${x - 31} 384c-2-22 10-32 31-32s33 10 31 32Z" fill="#5B35A8" stroke="${L}" stroke-width="5" stroke-linejoin="round"/><path d="M${x - 17} 378c0-12 6-16 17-16s17 4 17 16Z" fill="${CREME}"/><rect x="${x - 34}" y="377" width="68" height="13" rx="6.5" fill="${CREME}" stroke="${L}" stroke-width="4"/></g>`;
   const SORVETE = `<g class="z-sorvete"><g transform="translate(305 318) rotate(10)" stroke="${L}" stroke-width="4" stroke-linejoin="round"><path d="M-13-18L0 24L13-18Z" fill="#E3A55A"/><path d="M-8-4L6 8M8-6L-4 8" stroke="#B87732" stroke-width="2.5"/><circle cy="-46" r="13" fill="${CREME}"/><path d="M-17-22a17 15 0 0 1 34 0q-4 8-9 1q-4 9-9 1q-4 8-8 0q-5 5-8-2Z" fill="#FF7FA8"/></g></g>`;
   const ESTRELINHA = `<g class="z-estrelinha" stroke-linecap="round"><g transform="rotate(74 300 338)"><path d="M304 344L318 268" stroke="${L}" stroke-width="9"/><path d="M304 344L318 268" stroke="#B9AEC8" stroke-width="4"/><g transform="translate(320 256)"><circle r="26" fill="#FFD84A" opacity=".3"/><path d="M0-30V30M-30 0H30M-20-20L20 20M20-20L-20 20" stroke="#FFC02E" stroke-width="4"/><path d="M-11-26L11 26M26-11L-26 11" stroke="#FF6FBE" stroke-width="3"/><circle r="9" fill="#FFFBE8"/></g></g></g>`;
-  const BRACO = (l, c) => { const p = (a, b) => `${200 + l * a} ${b}`; return `<g class="${c}" fill="none" stroke-linecap="round"><path d="M${p(66, 288)}Q${p(92, 300)} ${p(94, 330)}" stroke="${L}" stroke-width="40"/><path d="M${p(66, 288)}Q${p(92, 300)} ${p(94, 330)}" class="z-manga" stroke="${PANO}" stroke-width="30"/><path d="M${p(88, 307)}L${p(93, 322)}" stroke="${AMA}" stroke-width="30" stroke-linecap="butt"/><path d="M${p(94, 329)}v2" stroke="${PANO2}" stroke-width="30"/>${l > 0 ? SORVETE + ESTRELINHA : ''}</g>`; };
-  const SOLA = (x, g) => `<g transform="rotate(${g} ${x} 356)"><ellipse cx="${x}" cy="356" rx="31" ry="37" fill="#5B35A8" stroke="${L}" stroke-width="5"/><ellipse cx="${x}" cy="357" rx="27" ry="32" fill="${CREME}"/><ellipse cx="${x}" cy="358" rx="21" ry="26" fill="#3A2B5C" stroke="${L}" stroke-width="3"/><path d="M${x - 17} 352h34M${x - 18} 364h36" stroke="${L}" stroke-width="3"/></g>`;
+  const BRACO = (l, c) => {
+    const p = (a, b) => `${200 + l * a} ${b}`;
+    return `<g class="${c}" fill="none" stroke-linecap="round"><path d="M${p(66, 288)}Q${p(92, 300)} ${p(94, 330)}" stroke="${L}" stroke-width="40"/><path d="M${p(66, 288)}Q${p(92, 300)} ${p(94, 330)}" class="z-manga" stroke="${PANO}" stroke-width="30"/><path d="M${p(88, 307)}L${p(93, 322)}" stroke="${AMA}" stroke-width="30" stroke-linecap="butt"/><path d="M${p(94, 329)}v2" stroke="${PANO2}" stroke-width="30"/>${l > 0 ? SORVETE + ESTRELINHA : ''}</g>`;
+  };
+  const SOLA = (x, g) =>
+    `<g transform="rotate(${g} ${x} 356)"><ellipse cx="${x}" cy="356" rx="31" ry="37" fill="#5B35A8" stroke="${L}" stroke-width="5"/><ellipse cx="${x}" cy="357" rx="27" ry="32" fill="${CREME}"/><ellipse cx="${x}" cy="358" rx="21" ry="26" fill="#3A2B5C" stroke="${L}" stroke-width="3"/><path d="M${x - 17} 352h34M${x - 18} 364h36" stroke="${L}" stroke-width="3"/></g>`;
   const DEV = `<svg viewBox="0 0 400 420" role="img" aria-label="Zelo, um robozinho de moletom e fone" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <clipPath id="zd-corpo"><path d="M200 46c86 0 140 42 140 112 0 72-56 110-140 110S60 230 60 158C60 88 114 46 200 46Z"/></clipPath>
@@ -61,7 +75,7 @@
     <path class="z-capuz" d="M100 236C92 276 142 304 200 304s108-28 100-68Z" fill="${PANO2}" stroke="${L}" stroke-width="6" stroke-linejoin="round"/>
     <path d="M112 270c18 18 50 26 88 26s70-8 88-26" fill="none" stroke="#57496A" stroke-width="5" stroke-linecap="round"/>
     <path d="M172 292v30M228 292v26" stroke="${L}" stroke-width="10" stroke-linecap="round"/><path d="M172 292v30M228 292v26" stroke="${CREME}" stroke-width="5" stroke-linecap="round"/>
-    ${COD(200, 332, .8)}
+    ${COD(200, 332, 0.8)}
     <g class="z-pijama" fill="#FFE27A"><circle cx="152" cy="326" r="4"/><circle cx="238" cy="306" r="4"/><circle cx="168" cy="346" r="3"/><circle cx="246" cy="340" r="4"/></g>
     <g class="z-cachecol" fill="#D9482B" stroke="${L}" stroke-width="5" stroke-linejoin="round"><path d="M226 286l30-6 8 52-30 6Z"/><path d="M112 252c30 30 146 30 176 0l2 26c-40 34-140 34-180 0Z"/><path d="M233 316l28-5M150 276l-3 22M200 281v22" stroke="#FFC98A" stroke-width="6"/></g>
     <g class="z-antena"><path d="M200 50C197 30 206 18 224 12" fill="none" stroke="${L}" stroke-width="15" stroke-linecap="round"/><path d="M200 50C197 30 206 18 224 12" fill="none" stroke="#6B3FB5" stroke-width="7" stroke-linecap="round"/>
@@ -101,6 +115,7 @@
     ${FESTA}
   </g>
   <g class="z-extras"></g></svg>`;
+  // Humores (data-h), movimentos (data-a), pose e roupinhas ligam as partes do desenho por aqui.
   const CSS = `.zelo svg{width:100%;height:100%;display:block;overflow:visible;touch-action:none;user-select:none}
   .zelo *{transform-box:fill-box}.z-rosto,.z-olhar{transform-box:view-box!important}.zelo [transform]{transform-box:view-box;transform-origin:0 0}
   .z-tudo{transform-origin:50% 100%}
@@ -163,111 +178,291 @@
   [data-a=pendurado] .z-sombra,[data-a=caindo] .z-sombra{opacity:0!important}
   [data-a=tonto] .z-oe{transform:scaleY(.3)!important}[data-a=tonto] .z-od{transform:scaleY(.75)!important}
   @media(prefers-reduced-motion:reduce){.zelo *{animation:none!important;transition:none!important}}`;
-  const BOCA = { normal: 'M189 236q11 8 22 0', feliz: 'M182 230q18 24 36 0', carinho: 'M186 234q7 9 14 0q7 9 14 0', triste: 'M188 244q12-11 24 0', carente: 'M190 242q10-8 20 0', bravo: 'M186 241h28', surpreso: 'M194 239a6 6 0 1 0 12 0a6 6 0 1 0-12 0', sono: 'M194 240q6 4 12 0', foco: 'M191 239h18' };
+  // O desenho da boca em cada humor. Humor novo começa por aqui.
+  const BOCA = {
+    normal: 'M189 236q11 8 22 0',
+    feliz: 'M182 230q18 24 36 0',
+    carinho: 'M186 234q7 9 14 0q7 9 14 0',
+    triste: 'M188 244q12-11 24 0',
+    carente: 'M190 242q10-8 20 0',
+    bravo: 'M186 241h28',
+    surpreso: 'M194 239a6 6 0 1 0 12 0a6 6 0 1 0-12 0',
+    sono: 'M194 240q6 4 12 0',
+    foco: 'M191 239h18',
+  };
 
   class Robo {
+    // el = onde desenhar; visual = "dev" ou "classico".
     constructor(el, visual = 'dev') {
-      if (!document.getElementById('z-css')) { const s = document.createElement('style'); s.id = 'z-css'; s.textContent = CSS; document.head.append(s); }
-      const dev = visual !== 'classico'; el.classList.add('zelo'); el.classList.toggle('dev', dev); el.innerHTML = dev ? DEV : SVG; this.el = el;
+      if (!document.getElementById('z-css')) {
+        const s = document.createElement('style');
+        s.id = 'z-css';
+        s.textContent = CSS;
+        document.head.append(s);
+      }
+      const dev = visual !== 'classico';
+      el.classList.add('zelo');
+      el.classList.toggle('dev', dev);
+      el.innerHTML = dev ? DEV : SVG;
+      this.el = el;
       this.cores = { sono: dev ? '#FFD84A' : '#FFF4DC', coracao: '#FF6B4A' };
-      this.enfeitar(); setInterval(() => this.enfeitar(), 600e3); setInterval(() => this.chuva(), 240e3);
+      this.enfeitar();
+      setInterval(() => this.enfeitar(), 600e3);
+      setInterval(() => this.chuva(), 240e3);
       this.$ = (c) => el.querySelector(c);
-      this.x = this.y = this.ax = this.ay = 0; this.ultimoOlhar = 0; this.aoCarinho = null;
+      this.x = this.y = this.ax = this.ay = 0;
+      this.ultimoOlhar = 0;
+      this.aoCarinho = null;
       this.humor('normal');
-      this.calmo = matchMedia('(prefers-reduced-motion:reduce)'); this.escrito = {};
+      this.calmo = matchMedia('(prefers-reduced-motion:reduce)');
+      this.escrito = {};
       // Só corre quando o olhar se mexe. Parado, respira a ~15 quadros por segundo:
       // animação infinita em CSS redesenharia tudo na taxa do monitor (144, 240 Hz...).
       this.passo = (t) => {
-        const dt = Math.min(.1, (t - (this.antes ?? t)) / 1000), k = 1 - Math.exp(-9 * dt); this.antes = t;
+        const dt = Math.min(0.1, (t - (this.antes ?? t)) / 1000),
+          k = 1 - Math.exp(-9 * dt);
+        this.antes = t;
         // sem ninguém por perto, olha em volta de vez em quando e volta pra você
-        if (t - this.ultimoOlhar > 5000) { this.ultimoOlhar = t - 1500 - Math.random() * 2000; const q = Math.random(); this.ax = q < .5 ? 0 : (Math.random() * 2 - 1) * .8; this.ay = q < .5 ? 0 : (Math.random() * 2 - 1) * .5; }
-        if (this.rumo) { this.ax = this.rumo * .9; this.ay = .1; }
-        const mexendo = Math.abs(this.ax - this.x) + Math.abs(this.ay - this.y) > .01;
-        if (mexendo) { this.x += (this.ax - this.x) * k; this.y += (this.ay - this.y) * k; }
+        if (t - this.ultimoOlhar > 5000) {
+          this.ultimoOlhar = t - 1500 - Math.random() * 2000;
+          const q = Math.random();
+          this.ax = q < 0.5 ? 0 : (Math.random() * 2 - 1) * 0.8;
+          this.ay = q < 0.5 ? 0 : (Math.random() * 2 - 1) * 0.5;
+        }
+        if (this.rumo) {
+          this.ax = this.rumo * 0.9;
+          this.ay = 0.1;
+        }
+        const mexendo = Math.abs(this.ax - this.x) + Math.abs(this.ay - this.y) > 0.01;
+        if (mexendo) {
+          this.x += (this.ax - this.x) * k;
+          this.y += (this.ay - this.y) * k;
+        }
         this.mover('.z-rosto', `translate(${(this.x * 11).toFixed(1)}px,${(this.y * 7).toFixed(1)}px)`);
         this.mover('.z-olhar', `translate(${(this.x * 17).toFixed(1)}px,${(this.y * 11).toFixed(1)}px)`);
         this.respirar(t / 1000);
-        this.rapido = mexendo; this.timer = setTimeout(() => requestAnimationFrame(this.passo), mexendo ? 8 : 60);
+        this.rapido = mexendo;
+        this.timer = setTimeout(() => requestAnimationFrame(this.passo), mexendo ? 8 : 60);
       };
       requestAnimationFrame(this.passo);
       const piscar = () => {
-        for (const o of ['.z-oe', '.z-od']) { const e = this.$(o); e.style.transform = 'scaleY(.08)'; setTimeout(() => { e.style.transform = ''; }, 130); }
+        for (const o of ['.z-oe', '.z-od']) {
+          const e = this.$(o);
+          e.style.transform = 'scaleY(.08)';
+          setTimeout(() => {
+            e.style.transform = '';
+          }, 130);
+        }
         setTimeout(piscar, 2200 + Math.random() * 3800);
       };
       setTimeout(piscar, 1800);
       this.ouvirCarinho();
     }
-    enfeitar(escolha = this.escolha) { // sem calendario.js (no site, no ícone), fica sem roupinha
-      this.escolha = escolha; const r = window.Calendario?.roupa(new Date(), escolha) || {}; this.roupa = r;
-      for (const k of ['cabeca', 'rosto', 'mao', 'pescoco', 'antena', 'corpo']) if (r[k]) this.el.dataset[k] = r[k]; else delete this.el.dataset[k];
+    // Veste a roupinha: "auto" segue a data, ou uma das OPCOES do calendario.js.
+    enfeitar(escolha = this.escolha) {
+      // sem calendario.js (no site, no ícone), fica sem roupinha
+      this.escolha = escolha;
+      const r = window.Calendario?.roupa(new Date(), escolha) || {};
+      this.roupa = r;
+      for (const k of ['cabeca', 'rosto', 'mao', 'pescoco', 'antena', 'corpo'])
+        if (r[k]) this.el.dataset[k] = r[k];
+        else delete this.el.dataset[k];
     }
-    chuva() { // pétalas, folhas, friozinho ou brilho de sol: quatro de cada vez, de vez em quando
-      const ar = this.roupa?.ar; if (ar === 'fogos') return this.fogos(4);
-      if (!ar || document.hidden || this.calmo.matches || this.h === 'foco' || this.el.closest('.calma') || !this.el.classList.contains('dev')) return;
-      const F = { primavera: ['z-cai', '<ellipse rx="9" ry="5" fill="#FF8FC0"/>'], outono: ['z-cai', '<path d="M-11 0Q0-13 13 0Q0 13-11 0ZM-16 0H6" fill="#E07B2A" stroke="#8F4312" stroke-width="2"/>'], inverno: ['z-sobe', '<circle r="11" fill="#DCEBF2" opacity=".75"/><circle cx="12" cy="4" r="7" fill="#DCEBF2" opacity=".75"/>'], verao: ['z-sobe', '<path d="M0-13L3.5-3.5L13 0L3.5 3.5L0 13L-3.5 3.5L-13 0L-3.5-3.5Z" fill="#FFD84A"/>'] }[ar];
-      for (let i = 0; i < 4; i++) setTimeout(() => {
-        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), x = ar === 'inverno' ? 300 + i * 8 : 40 + Math.random() * 320, y = ar === 'inverno' ? 215 : F[0] === 'z-cai' ? 20 + Math.random() * 40 : 60 + Math.random() * 120;
-        g.setAttribute('transform', `translate(${x} ${y})`); g.innerHTML = `<g class="${F[0]}" style="--v:${Math.round(Math.random() * 80 - 40)}px">${F[1]}</g>`;
-        this.$('.z-extras').append(g); setTimeout(() => g.remove(), 4600);
-      }, i * 500);
+    chuva() {
+      // pétalas, folhas, friozinho ou brilho de sol: quatro de cada vez, de vez em quando
+      const ar = this.roupa?.ar;
+      if (ar === 'fogos') return this.fogos(4);
+      if (
+        !ar ||
+        document.hidden ||
+        this.calmo.matches ||
+        this.h === 'foco' ||
+        this.el.closest('.calma') ||
+        !this.el.classList.contains('dev')
+      )
+        return;
+      const F = {
+        primavera: ['z-cai', '<ellipse rx="9" ry="5" fill="#FF8FC0"/>'],
+        outono: ['z-cai', '<path d="M-11 0Q0-13 13 0Q0 13-11 0ZM-16 0H6" fill="#E07B2A" stroke="#8F4312" stroke-width="2"/>'],
+        inverno: [
+          'z-sobe',
+          '<circle r="11" fill="#DCEBF2" opacity=".75"/><circle cx="12" cy="4" r="7" fill="#DCEBF2" opacity=".75"/>',
+        ],
+        verao: ['z-sobe', '<path d="M0-13L3.5-3.5L13 0L3.5 3.5L0 13L-3.5 3.5L-13 0L-3.5-3.5Z" fill="#FFD84A"/>'],
+      }[ar];
+      for (let i = 0; i < 4; i++)
+        setTimeout(() => {
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'),
+            x = ar === 'inverno' ? 300 + i * 8 : 40 + Math.random() * 320,
+            y = ar === 'inverno' ? 215 : F[0] === 'z-cai' ? 20 + Math.random() * 40 : 60 + Math.random() * 120;
+          g.setAttribute('transform', `translate(${x} ${y})`);
+          g.innerHTML = `<g class="${F[0]}" style="--v:${Math.round(Math.random() * 80 - 40)}px">${F[1]}</g>`;
+          this.$('.z-extras').append(g);
+          setTimeout(() => g.remove(), 4600);
+        }, i * 500);
     }
-    fogos(n) { // cada um é um desenho só, que abre e some
-      const agora = performance.now(); if (agora < this.fogosAte || document.hidden || this.calmo.matches || this.h === 'foco' || this.el.closest('.calma')) return;
-      this.fogosAte = agora + n * 380 + 1400; const CORES = ['#FFD84A', '#FF6FBE', '#5CFFE4', '#FF6B4A', '#B78CFF'];
-      for (let i = 0; i < n; i++) setTimeout(() => {
-        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), a = CORES[i % 5], b = CORES[(i + 2) % 5], lado = i % 2 ? 1 : -1; let p = '', q = '';
-        for (let k = 0; k < 12; k++) { const c = Math.cos(k * Math.PI / 6), s = Math.sin(k * Math.PI / 6), r = (x) => `${(c * x).toFixed(1)} ${(s * x).toFixed(1)}`; p += `M${r(30)}L${r(k % 2 ? 50 : 62)}`; q += `<circle cx="${(c * 74).toFixed(1)}" cy="${(s * 74).toFixed(1)}" r="4"/>`; }
-        g.setAttribute('transform', `translate(${200 + lado * (60 + Math.random() * 170)} ${-150 + Math.random() * 200}) scale(${(.65 + Math.random() * .5).toFixed(2)})`);
-        g.innerHTML = `<g class="z-fogo"><path d="${p}" stroke="${a}" stroke-width="7" stroke-linecap="round"/><g fill="${b}">${q}</g></g>`;
-        this.$('.z-extras').append(g); setTimeout(() => g.remove(), 1400);
-      }, i * 380);
+    fogos(n) {
+      // cada um é um desenho só, que abre e some
+      const agora = performance.now();
+      if (agora < this.fogosAte || document.hidden || this.calmo.matches || this.h === 'foco' || this.el.closest('.calma'))
+        return;
+      this.fogosAte = agora + n * 380 + 1400;
+      const CORES = ['#FFD84A', '#FF6FBE', '#5CFFE4', '#FF6B4A', '#B78CFF'];
+      for (let i = 0; i < n; i++)
+        setTimeout(() => {
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'),
+            a = CORES[i % 5],
+            b = CORES[(i + 2) % 5],
+            lado = i % 2 ? 1 : -1;
+          let p = '',
+            q = '';
+          for (let k = 0; k < 12; k++) {
+            const c = Math.cos((k * Math.PI) / 6),
+              s = Math.sin((k * Math.PI) / 6),
+              r = (x) => `${(c * x).toFixed(1)} ${(s * x).toFixed(1)}`;
+            p += `M${r(30)}L${r(k % 2 ? 50 : 62)}`;
+            q += `<circle cx="${(c * 74).toFixed(1)}" cy="${(s * 74).toFixed(1)}" r="4"/>`;
+          }
+          g.setAttribute(
+            'transform',
+            `translate(${200 + lado * (60 + Math.random() * 170)} ${-150 + Math.random() * 200}) scale(${(0.65 + Math.random() * 0.5).toFixed(2)})`,
+          );
+          g.innerHTML = `<g class="z-fogo"><path d="${p}" stroke="${a}" stroke-width="7" stroke-linecap="round"/><g fill="${b}">${q}</g></g>`;
+          this.$('.z-extras').append(g);
+          setTimeout(() => g.remove(), 1400);
+        }, i * 380);
     }
-    numero(txt, ms = 1000) { // contagem regressiva, em cima da cabeça
+    numero(txt, ms = 1000) {
+      // contagem regressiva, em cima da cabeça
       const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      for (const [k, v] of Object.entries({ x: 200, y: -48, 'text-anchor': 'middle', 'font-size': 120, 'font-weight': 800, fill: '#FFD84A', stroke: '#17101C', 'stroke-width': 14, 'stroke-linejoin': 'round', 'paint-order': 'stroke', class: 'z-conta' })) t.setAttribute(k, v);
-      t.textContent = txt; t.style.setProperty('--t', ms + 'ms'); this.$('.z-extras').append(t); setTimeout(() => t.remove(), ms);
+      for (const [k, v] of Object.entries({
+        x: 200,
+        y: -48,
+        'text-anchor': 'middle',
+        'font-size': 120,
+        'font-weight': 800,
+        fill: '#FFD84A',
+        stroke: '#17101C',
+        'stroke-width': 14,
+        'stroke-linejoin': 'round',
+        'paint-order': 'stroke',
+        class: 'z-conta',
+      }))
+        t.setAttribute(k, v);
+      t.textContent = txt;
+      t.style.setProperty('--t', ms + 'ms');
+      this.$('.z-extras').append(t);
+      setTimeout(() => t.remove(), ms);
     }
-    mover(c, v) { if (this.escrito[c] !== v) { this.escrito[c] = v; this.$(c).style.transform = v; } }
+    // Só mexe no estilo quando o valor muda, para não redesenhar à toa.
+    mover(c, v) {
+      if (this.escrito[c] !== v) {
+        this.escrito[c] = v;
+        this.$(c).style.transform = v;
+      }
+    }
+    // Respiração e balanço da antena. Para durante partida e jogo.
     respirar(s) {
-      if (this.calmo.matches || this.h === 'foco' || this.el.closest('.calma')) { this.mover('.z-tudo', ''); return this.mover('.z-antena', ''); }
-      const o = (1 - Math.cos(s * 2 * Math.PI / (this.h === 'sono' ? 6 : 3.8))) / 2;
-      this.mover('.z-tudo', this.h === 'carente' ? `rotate(${(4 * Math.sin(s * 2 * Math.PI / 1.8)).toFixed(2)}deg)` : `scale(${(1 + .012 * o).toFixed(4)},${(1 - .016 * o).toFixed(4)})`);
+      if (this.calmo.matches || this.h === 'foco' || this.el.closest('.calma')) {
+        this.mover('.z-tudo', '');
+        return this.mover('.z-antena', '');
+      }
+      const o = (1 - Math.cos((s * 2 * Math.PI) / (this.h === 'sono' ? 6 : 3.8))) / 2;
+      this.mover(
+        '.z-tudo',
+        this.h === 'carente'
+          ? `rotate(${(4 * Math.sin((s * 2 * Math.PI) / 1.8)).toFixed(2)}deg)`
+          : `scale(${(1 + 0.012 * o).toFixed(4)},${(1 - 0.016 * o).toFixed(4)})`,
+      );
       this.mover('.z-antena', `rotate(${(5 * o).toFixed(1)}deg)`);
     }
+    // Troca a cara e liga o que sobe dela (z de sono, corações de carinho).
     humor(h) {
       if (!BOCA[h]) h = 'normal';
       if (h === this.h) return;
-      this.h = h; this.el.dataset.h = h; this.$('.z-boca').setAttribute('d', BOCA[h]);
+      this.h = h;
+      this.el.dataset.h = h;
+      this.$('.z-boca').setAttribute('d', BOCA[h]);
       clearInterval(this.loop);
       if (h === 'sono') this.loop = setInterval(() => this.subir('z', this.cores.sono), 2600);
-      if (h === 'carinho') { this.subir('♥', this.cores.coracao); this.loop = setInterval(() => this.subir('♥', this.cores.coracao), 550); }
+      if (h === 'carinho') {
+        this.subir('♥', this.cores.coracao);
+        this.loop = setInterval(() => this.subir('♥', this.cores.coracao), 550);
+      }
     }
     // Movimento do corpo, por cima do humor. '' = parado. ms = volta sozinho.
     anim(nome, dir = 1, ms = 0) {
-      clearTimeout(this.fimAnim); delete this.el.dataset.a; void this.el.offsetWidth;
-      this.el.style.setProperty('--d', dir); this.el.dataset.lado = dir < 0 ? 'e' : 'd';
+      clearTimeout(this.fimAnim);
+      delete this.el.dataset.a;
+      void this.el.offsetWidth;
+      this.el.style.setProperty('--d', dir);
+      this.el.dataset.lado = dir < 0 ? 'e' : 'd';
       if (nome) this.el.dataset.a = nome;
-      this.$('.z-boca').setAttribute('d', nome === 'espreguicar' && this.roupa?.corpo === 'pijama' ? BOCA.surpreso : BOCA[this.h]); // bocejo de domingo
+      this.$('.z-boca').setAttribute(
+        'd',
+        nome === 'espreguicar' && this.roupa?.corpo === 'pijama' ? BOCA.surpreso : BOCA[this.h],
+      ); // bocejo de domingo
       this.rumo = ['andar', 'correr', 'chutar'].includes(nome) ? dir : 0;
       if (ms) this.fimAnim = setTimeout(() => this.anim(''), ms);
     }
+    // Um símbolo que sobe e some, como ♥ ou z.
     subir(txt, cor) {
       if (document.hidden) return;
       const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      t.textContent = txt; t.setAttribute('x', 262 + Math.random() * 60); t.setAttribute('y', 96 + Math.random() * 20);
-      t.setAttribute('fill', cor); t.setAttribute('font-size', 34); t.setAttribute('font-weight', 700); t.setAttribute('class', 'z-sobe');
-      this.$('.z-extras').append(t); setTimeout(() => t.remove(), 1800);
+      t.textContent = txt;
+      t.setAttribute('x', 262 + Math.random() * 60);
+      t.setAttribute('y', 96 + Math.random() * 20);
+      t.setAttribute('fill', cor);
+      t.setAttribute('font-size', 34);
+      t.setAttribute('font-weight', 700);
+      t.setAttribute('class', 'z-sobe');
+      this.$('.z-extras').append(t);
+      setTimeout(() => t.remove(), 1800);
     }
     // dx,dy em pixels de tela, a partir do rosto
-    olhar(dx, dy) { const d = Math.hypot(dx, dy) || 1, f = Math.min(1, d / 420); this.ax = dx / d * f; this.ay = dy / d * f; this.ultimoOlhar = performance.now(); if (!this.rapido && this.timer) { this.rapido = true; clearTimeout(this.timer); requestAnimationFrame(this.passo); } }
-    centro() { const r = this.el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .49 }; }
-    ouvirCarinho() { // esfregar o mouse (ou o dedo) em cima dele
-      let soma = 0, px, py, t0 = 0, trava = 0;
+    olhar(dx, dy) {
+      const d = Math.hypot(dx, dy) || 1,
+        f = Math.min(1, d / 420);
+      this.ax = (dx / d) * f;
+      this.ay = (dy / d) * f;
+      this.ultimoOlhar = performance.now();
+      if (!this.rapido && this.timer) {
+        this.rapido = true;
+        clearTimeout(this.timer);
+        requestAnimationFrame(this.passo);
+      }
+    }
+    // Onde fica o rosto na tela, para calcular o olhar.
+    centro() {
+      const r = this.el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height * 0.49 };
+    }
+    ouvirCarinho() {
+      // esfregar o mouse (ou o dedo) em cima dele
+      let soma = 0,
+        px,
+        py,
+        t0 = 0,
+        trava = 0;
       this.$('.z-tudo').addEventListener('pointermove', (e) => {
-        if (e.buttons) { soma = 0; return; } // apertado é arrastar, não carinho
-        if (e.timeStamp - t0 > 1500) { soma = 0; t0 = e.timeStamp; px = e.clientX; py = e.clientY; }
-        soma += Math.hypot(e.clientX - px, e.clientY - py); px = e.clientX; py = e.clientY;
-        if (soma > 480 && e.timeStamp > trava) { trava = e.timeStamp + 5000; soma = 0; this.aoCarinho?.(); }
+        if (e.buttons) {
+          soma = 0;
+          return;
+        } // apertado é arrastar, não carinho
+        if (e.timeStamp - t0 > 1500) {
+          soma = 0;
+          t0 = e.timeStamp;
+          px = e.clientX;
+          py = e.clientY;
+        }
+        soma += Math.hypot(e.clientX - px, e.clientY - py);
+        px = e.clientX;
+        py = e.clientY;
+        if (soma > 480 && e.timeStamp > trava) {
+          trava = e.timeStamp + 5000;
+          soma = 0;
+          this.aoCarinho?.();
+        }
       });
       this.$('.z-tudo').style.cursor = 'grab';
     }

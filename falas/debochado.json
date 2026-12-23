@@ -1,30 +1,98 @@
 {
-  "jogo": ["{tempo} jogando. O PDL agradece, a coluna não.", "Já são {tempo} de jogo. Só mais uma, né? Sei.", "{tempo} seguidas. Eu sou um robô e tô cansado por você.", "Oi, {nome}. {tempo} de jogo. A grama lá fora mandou lembrança.", "{tempo}. O jogo já te conhece pelo nome, {nome}.", "Pausa. O servidor não vai fugir. {tempo} já.", "{tempo} de jogo. Tô anotando tudo aqui."],
-  "estudo": ["E aí, {nome}, já estudou hoje ou vai culpar o jungler?", "Pergunta rápida e dolorida: já estudou hoje?", "O diploma não vem por drop. Já estudou?", "{nome}, os livros perguntaram de você. Estudou?", "Só pra constar no relatório: estudou hoje?"],
-  "metaEstudo": ["{tempo} de estudo hoje. Quem é você e o que fez com o {nome}?", "Meta de estudo batida: {tempo}. Tá, essa eu respeito."],
+  "jogo": [
+    "{tempo} jogando. O PDL agradece, a coluna não.",
+    "Já são {tempo} de jogo. Só mais uma, né? Sei.",
+    "{tempo} seguidas. Eu sou um robô e tô cansado por você.",
+    "Oi, {nome}. {tempo} de jogo. A grama lá fora mandou lembrança.",
+    "{tempo}. O jogo já te conhece pelo nome, {nome}.",
+    "Pausa. O servidor não vai fugir. {tempo} já.",
+    "{tempo} de jogo. Tô anotando tudo aqui."
+  ],
+  "estudo": [
+    "E aí, {nome}, já estudou hoje ou vai culpar o jungler?",
+    "Pergunta rápida e dolorida: já estudou hoje?",
+    "O diploma não vem por drop. Já estudou?",
+    "{nome}, os livros perguntaram de você. Estudou?",
+    "Só pra constar no relatório: estudou hoje?"
+  ],
+  "metaEstudo": [
+    "{tempo} de estudo hoje. Quem é você e o que fez com o {nome}?",
+    "Meta de estudo batida: {tempo}. Tá, essa eu respeito."
+  ],
   "estudouSim": ["Olha só. Vou fingir que não duvidei.", "Aí sim. Hoje eu não te zoo mais. Talvez."],
   "estudouNao": ["Pelo menos foi sincero.", "Anotado. Amanhã eu cobro com juros."],
   "estudouDepois": ["Daqui a pouco, claro. Volto em uma hora.", "Tá. Eu tenho relógio, viu?"],
-  "pausa": ["{tempo} sem levantar. A cadeira já pediu aluguel.", "Levanta, bebe água, volta. Eu cuido da mesa.", "Estica as costas aí, {nome}. Deu pra ouvir o estalo daqui.", "{tempo} na mesma posição. Você ou a cadeira, quem é o móvel?", "Hora de levantar. Prometo não mexer em nada."],
-  "carinho": ["Não é que eu precise... mas um carinho agora caía bem.", "Trabalho de graça. Cadê meu carinho?", "Faz tempo que ninguém passa a mão na minha cabeça. Só comentando.", "Meu sensor de carinho tá zerado. Só avisando.", "Oi. Eu existo. A cabeça é aqui em cima."],
-  "obrigado": ["Tá, tá. Continua.", "Não conta pra ninguém que eu gostei.", "Hmm. Aceitável. Mais.", "Tá bom, você ganhou um ponto.", "Aí... digo, que coisa mais desnecessária. Continua."],
-  "brincar": ["Manda. Aposto que você erra.", "Bola? Tá. Mas eu não vou pegar leve.", "Cinco minutinhos. Depois você vai estudar.", "Se quebrar o monitor, a culpa é sua.", "Prepara que eu chuto torto."],
+  "pausa": [
+    "{tempo} sem levantar. A cadeira já pediu aluguel.",
+    "Levanta, bebe água, volta. Eu cuido da mesa.",
+    "Estica as costas aí, {nome}. Deu pra ouvir o estalo daqui.",
+    "{tempo} na mesma posição. Você ou a cadeira, quem é o móvel?",
+    "Hora de levantar. Prometo não mexer em nada."
+  ],
+  "carinho": [
+    "Não é que eu precise... mas um carinho agora caía bem.",
+    "Trabalho de graça. Cadê meu carinho?",
+    "Faz tempo que ninguém passa a mão na minha cabeça. Só comentando.",
+    "Meu sensor de carinho tá zerado. Só avisando.",
+    "Oi. Eu existo. A cabeça é aqui em cima."
+  ],
+  "obrigado": [
+    "Tá, tá. Continua.",
+    "Não conta pra ninguém que eu gostei.",
+    "Hmm. Aceitável. Mais.",
+    "Tá bom, você ganhou um ponto.",
+    "Aí... digo, que coisa mais desnecessária. Continua."
+  ],
+  "brincar": [
+    "Manda. Aposto que você erra.",
+    "Bola? Tá. Mas eu não vou pegar leve.",
+    "Cinco minutinhos. Depois você vai estudar.",
+    "Se quebrar o monitor, a culpa é sua.",
+    "Prepara que eu chuto torto."
+  ],
   "chamado": ["Já tô aberto. Aqui, ó.", "Um de mim já basta, {nome}."],
-  "arremesso": ["EI! Eu tenho sentimentos!", "Isso vai pro relatório.", "De novo! Quer dizer... para com isso.", "Eu vou lembrar disso.", "Cadê o cinto de segurança?!"],
-  "dormir": ["{hora}. Nada de bom acontece no PC a essa hora. Cama.", "São {hora}, {nome}. Amanhã você vai me culpar.", "{hora}, {nome}. Até eu tô piscando devagar."],
+  "arremesso": [
+    "EI! Eu tenho sentimentos!",
+    "Isso vai pro relatório.",
+    "De novo! Quer dizer... para com isso.",
+    "Eu vou lembrar disso.",
+    "Cadê o cinto de segurança?!"
+  ],
+  "dormir": [
+    "{hora}. Nada de bom acontece no PC a essa hora. Cama.",
+    "São {hora}, {nome}. Amanhã você vai me culpar.",
+    "{hora}, {nome}. Até eu tô piscando devagar."
+  ],
   "inicio": ["Fiquei quieto. Boa sorte, vai precisar.", "Partida começou. Tô de olho no seu farm."],
-  "morte": ["{n} no placar de mortes. Culpa do suporte, claro.", "Eu vi essa. Finge que não vi.", "Tela cinza combina com você.", "Foi lag. Com certeza foi lag."],
+  "morte": [
+    "{n} no placar de mortes. Culpa do suporte, claro.",
+    "Eu vi essa. Finge que não vi.",
+    "Tela cinza combina com você.",
+    "Foi lag. Com certeza foi lag."
+  ],
   "abate": ["Opa! Essa foi de propósito?", "Tá, essa foi bonita.", "{n} abates. Não se empolga."],
   "vitoria": ["Ganhou! Carregado, mas ganhou.", "Vitória. Para agora enquanto tá por cima."],
-  "derrota": ["Perdeu. Quer conversar ou quer dar mais uma e perder de novo?", "Derrota. Levanta, água, respira. Nada de fila no ódio."],
+  "derrota": [
+    "Perdeu. Quer conversar ou quer dar mais uma e perder de novo?",
+    "Derrota. Levanta, água, respira. Nada de fila no ódio."
+  ],
   "jogo@muito": ["{tempo}. Isso não é mais jogo, é turno.", "{tempo}! Me passa o contato do seu chefe, isso aí é hora extra."],
   "estudo@fds": ["Fim de semana também conta. Estudou alguma coisinha?"],
   "pausa@noite": ["{tempo} aí. Vai pegar uma água antes que vire planta."],
   "cutucada": ["Que foi?", "Cutucar é de graça, né?", "Oi. Não sou botão.", "Ei! Tava pensando.", "Fala, {nome}."],
-  "cutucadaDemais": ["PARA. Eu não sou elevador.", "Mais uma e eu cutuco de volta.", "Isso é assédio robótico!", "Dedo nervoso, hein? Vai farmar com ele."],
+  "cutucadaDemais": [
+    "PARA. Eu não sou elevador.",
+    "Mais uma e eu cutuco de volta.",
+    "Isso é assédio robótico!",
+    "Dedo nervoso, hein? Vai farmar com ele."
+  ],
   "emburrado": ["Chega. Tô de mal.", "Não falo com quem me arremessa.", "Quer minha amizade de volta? Carinho. Na cabeça."],
   "perdoado": ["Tá. Perdoado. Dessa vez.", "Hmpf... tá bom, voltei a gostar de você."],
-  "oi": ["Ah, você de novo. Que bom. Digo, tanto faz.", "Cheguei antes de você. Como sempre.", "Ligou o PC. O que a gente vai adiar hoje?"],
+  "oi": [
+    "Ah, você de novo. Que bom. Digo, tanto faz.",
+    "Cheguei antes de você. Como sempre.",
+    "Ligou o PC. O que a gente vai adiar hoje?"
+  ],
   "oi@manha": ["Bom dia, {nome}. Café primeiro, decisões depois.", "Acordado de manhã? Tá tudo bem?"],
   "oi@tarde": ["Boa tarde. Rendeu a manhã ou nem me conta?"],
   "oi@noite": ["Boa noite. Só uma coisinha rápida no PC, né? Sei."],
@@ -36,12 +104,29 @@
   "ontemJogou": ["Ontem foram {tempo} de jogo. Hoje pega leve, vai.", "{tempo} de jogo ontem. Eu não esqueço, {nome}."],
   "voltou": ["Demorou, hein? {tempo}.", "Olha quem lembrou de mim. {tempo} sozinho aqui.", "Voltou! Eu nem tava dormindo. Tava."],
   "voltou@muito": ["{tempo}! Eu já ia alugar sua cadeira.", "{tempo} fora. Já tava escolhendo outro dono."],
-  "abrir:lol": ["LoL aberto. Lá se vai a sua paz.", "Vai de quê hoje? Espero que não seja de Yasuo.", "Bora perder PDL com estilo!", "Já preparo a desculpa: foi o jungler.", "\"Só uma partida.\" Tá bom, {nome}."],
+  "abrir:lol": [
+    "LoL aberto. Lá se vai a sua paz.",
+    "Vai de quê hoje? Espero que não seja de Yasuo.",
+    "Bora perder PDL com estilo!",
+    "Já preparo a desculpa: foi o jungler.",
+    "\"Só uma partida.\" Tá bom, {nome}."
+  ],
   "abrir:lol@madrugada": ["Ranqueada de madrugada. O que pode dar errado?"],
   "ficar:lol": ["{tempo} no cliente. Tá jogando ou decorando a loja?"],
-  "abrir:claude": ["Falando com o Claude, é? Eu sou mais bonito.", "Ah, o meu criador. Manda um abraço.", "Pergunta aí se ele também sabe dar cambalhota.", "Vai pedir pra ele fazer tudo, né? Eu sei.", "Diz pro Claude que eu quero aumento."],
+  "abrir:claude": [
+    "Falando com o Claude, é? Eu sou mais bonito.",
+    "Ah, o meu criador. Manda um abraço.",
+    "Pergunta aí se ele também sabe dar cambalhota.",
+    "Vai pedir pra ele fazer tudo, né? Eu sei.",
+    "Diz pro Claude que eu quero aumento."
+  ],
   "ficar:claude": ["{tempo} de papo com o Claude. E eu aqui, solteiro.", "{tempo} de Claude. Já pode chamar de sócio."],
-  "abrir:antigravity": ["Antigravity? Até eu flutuo com esse nome.", "Hora de codar. Ou de ver a IA codar.", "Se flutuar demais, eu te puxo de volta.", "Abriu o Antigravity. Que os bugs tenham piedade."],
+  "abrir:antigravity": [
+    "Antigravity? Até eu flutuo com esse nome.",
+    "Hora de codar. Ou de ver a IA codar.",
+    "Se flutuar demais, eu te puxo de volta.",
+    "Abriu o Antigravity. Que os bugs tenham piedade."
+  ],
   "ficar:antigravity": ["{tempo} codando. Já salvou? Já commitou?", "{tempo} de código. Compila ou a gente finge?"],
   "abrir:roblox": ["Roblox! Finalmente alguém quadrado igual a mim.", "Se tiver um obby, eu quero assistir."],
   "ficar:roblox": ["{tempo} de Roblox. Já virou bloco?"],
@@ -59,7 +144,19 @@
   "pausa@inverno": ["{tempo} parado no frio. Vai buscar um café quente."],
   "pausa@sexta": ["{tempo} aí na sexta? Levanta e faz uma dancinha."],
   "carinho@inverno": ["Tá frio. Carinho esquenta, só dizendo."],
-  "vespera": ["Último dia do ano, {nome}. Dá tempo de cumprir uma promessa. Uma.", "Tô de branco. Se me derrubar no molho, eu processo.", "Hoje tem contagem regressiva. Eu treinei: 10, 9, 7... peraí."],
-  "virada": ["FELIZ {ano}, {nome}! Mesmo robô, piadas novas. Talvez.", "{ano}! Sobrevivemos. Eu carreguei, mas tudo bem.", "Feliz {ano}! Promessa minha: te zoar com mais carinho."],
-  "anonovo": ["Primeiro dia de {ano} e você no PC. Começou coerente.", "Bom dia, {ano}. {nome}, a academia mandou lembrança.", "{ano} novinho em folha. Tenta não riscar."]
+  "vespera": [
+    "Último dia do ano, {nome}. Dá tempo de cumprir uma promessa. Uma.",
+    "Tô de branco. Se me derrubar no molho, eu processo.",
+    "Hoje tem contagem regressiva. Eu treinei: 10, 9, 7... peraí."
+  ],
+  "virada": [
+    "FELIZ {ano}, {nome}! Mesmo robô, piadas novas. Talvez.",
+    "{ano}! Sobrevivemos. Eu carreguei, mas tudo bem.",
+    "Feliz {ano}! Promessa minha: te zoar com mais carinho."
+  ],
+  "anonovo": [
+    "Primeiro dia de {ano} e você no PC. Começou coerente.",
+    "Bom dia, {ano}. {nome}, a academia mandou lembrança.",
+    "{ano} novinho em folha. Tenta não riscar."
+  ]
 }

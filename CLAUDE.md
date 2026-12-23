@@ -39,7 +39,7 @@ Só se a pessoa pedir. Junte (sem apagar o que já existe) em `~/.claude/setting
 - Peso: parado, o robô não pode redesenhar na taxa do monitor. Nada de animação CSS infinita em humor que dura; respiração e olhar ficam em `Robo.passo`, e `Vida.mexendo` diz se a página precisa de quadros.
 - `src/pastas.js`: onde ficam os dados da pessoa (`%APPDATA%\Zelo`; `ZELO_DADOS` troca, para testes). Nunca grave na pasta do código: instalado, ela é só leitura.
 - `npm run instalador` gera o instalador; `npm run icone` redesenha o ícone. Arquivo que precise existir fora do `app.asar` (como o `.ps1`) entra em `asarUnpack`, no `package.json`.
-- Rode `npm test` depois de mudar.
+- Rode `npm test` depois de mudar e formate com `npx prettier@3 --write <arquivos>`. Comentários em português, dizendo o porquê.
 
 ## Não negociável
 - O servidor só escuta em 127.0.0.1 e recusa outras origens. Não abra para a rede.

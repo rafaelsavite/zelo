@@ -1,123 +1,533 @@
-<!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><title>Zelo</title>
-<style>
-@font-face{font-family:"Baloo 2";src:url(/baloo2.woff2) format("woff2");font-weight:400 800}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:transparent;overflow:hidden;user-select:none}
-body{color:#2A1230;font:600 17px/1.25 "Baloo 2","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
-#robo,#bola,#fala{position:absolute;left:0;top:0;will-change:transform}
-#robo{width:var(--tam);height:var(--tam);visibility:hidden}.z-sombra{opacity:.16}
-#bola{width:90px;height:90px;display:none;cursor:grab}#bola svg{display:block;width:90px;height:90px}
-#fala{max-width:318px;background:#FFF4DC;border-radius:18px;padding:10px 16px;text-align:center;visibility:hidden}
-#fala.on{visibility:visible}#fala::after{content:"";position:absolute;left:var(--bico,50%);bottom:-9px;margin-left:-10px;border:10px solid transparent;border-top-color:#FFF4DC;border-bottom:0}
-#botoes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}#botoes:empty{display:none}
-button{font:inherit;font-size:15px;border:0;border-radius:14px;padding:6px 12px;min-height:38px;background:#7A2E63;color:#FFF4DC;cursor:pointer}button:hover{background:#96407B}
-/* visual dev */
-.dev #fala{background:#1B1422;color:#FFF4DC;border:2px solid #FFC02E}.dev #fala::after{border-top-color:#FFC02E;bottom:-11px}
-.dev button{background:#FFC02E;color:#1B1422}.dev button:hover{background:#FFD84A}
-.contando #fala{visibility:hidden}
-.contorno{display:none}.dev .contorno{display:block}
-</style></head><body>
-<div id="bola"><svg viewBox="-45 -45 90 90"><defs><clipPath id="c"><circle r="26"/></clipPath></defs><circle r="42" fill="transparent"/>
-<g id="gira" clip-path="url(#c)"><circle r="26" fill="#FF6B4A"/><path d="M-30-9Q0-19 30-9V9Q0 19-30 9Z" fill="#FFF4DC"/><circle r="7" fill="#7A2E63"/></g><path d="M-16-13q5-7 13-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/><circle class="contorno" r="26" fill="none" stroke="#17101C" stroke-width="3"/></svg></div>
-<div id="robo"></div>
-<div id="fala" role="status"><span id="texto"></span><div id="botoes"></div></div>
-<script src="/calendario.js"></script><script src="/robo.js"></script><script src="/vida.js"></script>
-<script>(async()=>{
-// A janela fica parada, cobrindo o monitor. Só o que está aqui dentro se move,
-// uma vez por quadro do monitor (60, 144, 240 Hz...).
-const $=(i)=>document.getElementById(i),raiz=document.documentElement,visual=new URLSearchParams(location.search).get('visual')||'dev',robo=new Robo($('robo'),visual),fala=$('fala'),bola=$('bola');
-const mandar=(r,b={})=>fetch('/api/'+r,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).catch(()=>{});
-raiz.classList.add(visual);
-const c0=await zelo.corpo();const vestir=(r)=>{robo.enfeitar(r);vida.preferido=robo.roupa.gesto};
-await document.fonts.load('600 17px "Baloo 2"').catch(()=>{}); // antes de medir o balão
-raiz.style.setProperty('--tam',c0.tam+'px');
-let est=null,falaId,audio,fw=0,fh=0,mouse={x:-999,y:-999},toca=null,pega=null,rastro=[];
-const area=()=>({x:0,y:0,width:innerWidth,height:innerHeight});
-const guardar=()=>zelo.lugar(vida.x,vida.y);
-const vida=new Vida({...c0,evento:(n,a,b)=>{
-  if(n==='anim')robo.anim(a,b);else if(n==='fala')zelo.fala(a);else if(n==='parou')guardar();
-  else if(n==='bola'){bola.style.display=a?'block':'none';zelo.temBola(a)}}});
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Zelo</title>
+    <style>
+      @font-face {
+        font-family: 'Baloo 2';
+        src: url(/baloo2.woff2) format('woff2');
+        font-weight: 400 800;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: transparent;
+        overflow: hidden;
+        user-select: none;
+      }
+      body {
+        color: #2a1230;
+        font:
+          600 17px/1.25 'Baloo 2',
+          'Segoe UI Variable Display',
+          'Segoe UI',
+          system-ui,
+          sans-serif;
+      }
+      #robo,
+      #bola,
+      #fala {
+        position: absolute;
+        left: 0;
+        top: 0;
+        will-change: transform;
+      }
+      #robo {
+        width: var(--tam);
+        height: var(--tam);
+        visibility: hidden;
+      }
+      .z-sombra {
+        opacity: 0.16;
+      }
+      #bola {
+        width: 90px;
+        height: 90px;
+        display: none;
+        cursor: grab;
+      }
+      #bola svg {
+        display: block;
+        width: 90px;
+        height: 90px;
+      }
+      #fala {
+        max-width: 318px;
+        background: #fff4dc;
+        border-radius: 18px;
+        padding: 10px 16px;
+        text-align: center;
+        visibility: hidden;
+      }
+      #fala.on {
+        visibility: visible;
+      }
+      #fala::after {
+        content: '';
+        position: absolute;
+        left: var(--bico, 50%);
+        bottom: -9px;
+        margin-left: -10px;
+        border: 10px solid transparent;
+        border-top-color: #fff4dc;
+        border-bottom: 0;
+      }
+      #botoes {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      #botoes:empty {
+        display: none;
+      }
+      button {
+        font: inherit;
+        font-size: 15px;
+        border: 0;
+        border-radius: 14px;
+        padding: 6px 12px;
+        min-height: 38px;
+        background: #7a2e63;
+        color: #fff4dc;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #96407b;
+      }
+      /* visual dev */
+      .dev #fala {
+        background: #1b1422;
+        color: #fff4dc;
+        border: 2px solid #ffc02e;
+      }
+      .dev #fala::after {
+        border-top-color: #ffc02e;
+        bottom: -11px;
+      }
+      .dev button {
+        background: #ffc02e;
+        color: #1b1422;
+      }
+      .dev button:hover {
+        background: #ffd84a;
+      }
+      .contando #fala {
+        visibility: hidden;
+      }
+      .contorno {
+        display: none;
+      }
+      .dev .contorno {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="bola">
+      <svg viewBox="-45 -45 90 90">
+        <defs>
+          <clipPath id="c"><circle r="26" /></clipPath>
+        </defs>
+        <circle r="42" fill="transparent" />
+        <g id="gira" clip-path="url(#c)">
+          <circle r="26" fill="#FF6B4A" />
+          <path d="M-30-9Q0-19 30-9V9Q0 19-30 9Z" fill="#FFF4DC" />
+          <circle r="7" fill="#7A2E63" />
+        </g>
+        <path d="M-16-13q5-7 13-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7" />
+        <circle class="contorno" r="26" fill="none" stroke="#17101C" stroke-width="3" />
+      </svg>
+    </div>
+    <div id="robo"></div>
+    <div id="fala" role="status">
+      <span id="texto"></span>
+      <div id="botoes"></div>
+    </div>
+    <script src="/calendario.js"></script>
+    <script src="/robo.js"></script>
+    <script src="/vida.js"></script>
+    <script>
+      (async () => {
+        // A janela fica parada, cobrindo o monitor. Só o que está aqui dentro se move,
+        // uma vez por quadro do monitor (60, 144, 240 Hz...).
+        const $ = (i) => document.getElementById(i),
+          raiz = document.documentElement,
+          visual = new URLSearchParams(location.search).get('visual') || 'dev',
+          robo = new Robo($('robo'), visual),
+          fala = $('fala'),
+          bola = $('bola');
+        const mandar = (r, b = {}) =>
+          fetch('/api/' + r, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).catch(
+            () => {},
+          );
+        raiz.classList.add(visual);
+        const c0 = await zelo.corpo();
+        const vestir = (r) => {
+          robo.enfeitar(r);
+          vida.preferido = robo.roupa.gesto;
+        };
+        await document.fonts.load('600 17px "Baloo 2"').catch(() => {}); // antes de medir o balão
+        raiz.style.setProperty('--tam', c0.tam + 'px');
+        let est = null,
+          falaId,
+          audio,
+          fw = 0,
+          fh = 0,
+          mouse = { x: -999, y: -999 },
+          toca = null,
+          pega = null,
+          rastro = [];
+        const area = () => ({ x: 0, y: 0, width: innerWidth, height: innerHeight });
+        const guardar = () => zelo.lugar(vida.x, vida.y);
+        const vida = new Vida({
+          ...c0,
+          evento: (n, a, b) => {
+            if (n === 'anim') robo.anim(a, b);
+            else if (n === 'fala') zelo.fala(a);
+            else if (n === 'parou') guardar();
+            else if (n === 'bola') {
+              bola.style.display = a ? 'block' : 'none';
+              zelo.temBola(a);
+            }
+          },
+        });
 
-vestir(c0.roupa);setInterval(()=>{vestir();virada()},600e3);setTimeout(()=>robo.chuva(),4000);
-function bip(){try{audio??=new AudioContext();[660,880].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.11;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.17)})}catch{}}
-// Virada do ano: 10, 9, 8... no segundo certo. No meio do jogo, não.
-let tConta,tVirada;
-function contar(n){clearTimeout(tConta);const pode=est?.humor!=='foco'&&est?.atividade!=='jogo';raiz.classList.toggle('contando',pode);if(!pode)return;
-  if(n>0){robo.numero(n);tConta=setTimeout(contar,1000,n-1)}
-  else{robo.numero(Calendario.anoDaFesta(new Date())+'!',2400);robo.fogos(14);gesto('danca');tConta=setTimeout(()=>raiz.classList.remove('contando'),2400)}}
-function virada(){clearTimeout(tVirada);const s=Calendario.ateVirada(new Date());if(s>1300)return;
-  if(s>10.05)tVirada=setTimeout(virada,(s-10)*1000);else if(est?.ajustes.reagir)contar(Math.round(s))}
-virada();
-const es=new EventSource('/api/eventos');
-es.addEventListener('estado',(m)=>{
-  const e=JSON.parse(m.data),primeiro=!est;est=e;robo.humor(e.humor);
-  raiz.classList.toggle('animado',!!e.animado);vida.animado=!!e.animado;
-  if(e.pose)$('robo').dataset.pose=e.pose;else delete $('robo').dataset.pose;
-  raiz.classList.toggle('calma',e.humor==='foco'||e.atividade==='jogo'); // jogando: não gasta placa de vídeo respirando
-  if(e.fala?.id===falaId)return;falaId=e.fala?.id;fala.classList.toggle('on',!!e.fala);if(!e.fala)return;
-  $('texto').textContent=e.fala.texto;
-  $('botoes').replaceChildren(...e.fala.botoes.map(b=>{const x=document.createElement('button');x.textContent=b.texto;x.onclick=()=>mandar('resposta',{valor:b.valor});return x}));
-  fw=fala.offsetWidth;fh=fala.offsetHeight;
-  if(e.fala.gesto)gesto(e.fala.gesto);if(e.fala.tipo==='anonovo')robo.fogos(10);acordar();
-  if(e.ajustes.som&&!primeiro&&!['partida','obrigado','brincar','reacao'].includes(e.fala.tipo))bip();
-});
-robo.aoCarinho=()=>mandar('carinho');
-function gesto(g){if(est?.humor!=='foco'&&est?.atividade!=='jogo'&&!pega&&!vida.noAr&&!vida.bola){vida.gesto(g);acordar()}}
-function brincar(){if(est?.humor==='foco')return;acordar();vida.jogarBola(area());zelo.fala('brincar')}
+        vestir(c0.roupa);
+        setInterval(() => {
+          vestir();
+          virada();
+        }, 600e3);
+        setTimeout(() => robo.chuva(), 4000);
+        // Dois toques curtos quando ele fala.
+        function bip() {
+          try {
+            audio ??= new AudioContext();
+            [660, 880].forEach((f, i) => {
+              const o = audio.createOscillator(),
+                g = audio.createGain(),
+                t = audio.currentTime + i * 0.11;
+              o.frequency.value = f;
+              o.type = 'triangle';
+              g.gain.setValueAtTime(0.09, t);
+              g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+              o.connect(g).connect(audio.destination);
+              o.start(t);
+              o.stop(t + 0.17);
+            });
+          } catch {}
+        }
+        // Virada do ano: 10, 9, 8... no segundo certo. No meio do jogo, não.
+        let tConta, tVirada;
+        function contar(n) {
+          clearTimeout(tConta);
+          const pode = est?.humor !== 'foco' && est?.atividade !== 'jogo';
+          raiz.classList.toggle('contando', pode);
+          if (!pode) return;
+          if (n > 0) {
+            robo.numero(n);
+            tConta = setTimeout(contar, 1000, n - 1);
+          } else {
+            robo.numero(Calendario.anoDaFesta(new Date()) + '!', 2400);
+            robo.fogos(14);
+            gesto('danca');
+            tConta = setTimeout(() => raiz.classList.remove('contando'), 2400);
+          }
+        }
+        function virada() {
+          clearTimeout(tVirada);
+          const s = Calendario.ateVirada(new Date());
+          if (s > 1300) return;
+          if (s > 10.05) tVirada = setTimeout(virada, (s - 10) * 1000);
+          else if (est?.ajustes.reagir) contar(Math.round(s));
+        }
+        virada();
+        const es = new EventSource('/api/eventos');
+        es.addEventListener('estado', (m) => {
+          const e = JSON.parse(m.data),
+            primeiro = !est;
+          est = e;
+          robo.humor(e.humor);
+          raiz.classList.toggle('animado', !!e.animado);
+          vida.animado = !!e.animado;
+          if (e.pose) $('robo').dataset.pose = e.pose;
+          else delete $('robo').dataset.pose;
+          raiz.classList.toggle('calma', e.humor === 'foco' || e.atividade === 'jogo'); // jogando: não gasta placa de vídeo respirando
+          if (e.fala?.id === falaId) return;
+          falaId = e.fala?.id;
+          fala.classList.toggle('on', !!e.fala);
+          if (!e.fala) return;
+          $('texto').textContent = e.fala.texto;
+          $('botoes').replaceChildren(
+            ...e.fala.botoes.map((b) => {
+              const x = document.createElement('button');
+              x.textContent = b.texto;
+              x.onclick = () => mandar('resposta', { valor: b.valor });
+              return x;
+            }),
+          );
+          fw = fala.offsetWidth;
+          fh = fala.offsetHeight;
+          if (e.fala.gesto) gesto(e.fala.gesto);
+          if (e.fala.tipo === 'anonovo') robo.fogos(10);
+          acordar();
+          if (e.ajustes.som && !primeiro && !['partida', 'obrigado', 'brincar', 'reacao'].includes(e.fala.tipo)) bip();
+        });
+        robo.aoCarinho = () => mandar('carinho');
+        // Gesto pedido de fora (uma fala, o menu). Não interrompe partida, jogo nem brincadeira.
+        function gesto(g) {
+          if (est?.humor !== 'foco' && est?.atividade !== 'jogo' && !pega && !vida.noAr && !vida.bola) {
+            vida.gesto(g);
+            acordar();
+          }
+        }
+        function brincar() {
+          if (est?.humor === 'foco') return;
+          acordar();
+          vida.jogarBola(area());
+          zelo.fala('brincar');
+        }
 
-// velocidade da mão nos últimos instantes, para arremessar
-function anotar(e){rastro.push({t:e.timeStamp,x:e.clientX,y:e.clientY});if(rastro.length>40)rastro.shift()}
-function impulso(t){const r=rastro.filter(p=>t-p.t<90);if(r.length<2)return[0,0];const a=r[0],b=r.at(-1),d=Math.max(.012,(b.t-a.t)/1000);return[(b.x-a.x)/d,(b.y-a.y)/d]}
-let toques=0,tToque; // 1 = cutucada, 2 = bola, 3 ou mais = cutucou demais
-function tocar(){toques++;clearTimeout(tToque);tToque=setTimeout(()=>{const n=toques;toques=0;n===2?brincar():zelo.cutucar(n)},300)}
-function agarrar(el,quem){
-  el.addEventListener('pointerdown',(e)=>{if(e.button||pega)return;el.setPointerCapture(e.pointerId);el.style.cursor='grabbing';rastro=[];anotar(e);
-    const o=quem==='bola'?vida.bola:vida;if(!o)return;pega={quem,dx:e.clientX-o.x,dy:e.clientY-o.y,x0:e.clientX,y0:e.clientY,mexeu:false};
-    if(quem==='bola'){vida.pegarBola();pega.mexeu=true}acordar();zelo.arrastar(true)});
-  el.addEventListener('pointermove',(e)=>{if(pega?.quem!==quem)return;anotar(e);
-    if(!pega.mexeu&&Math.hypot(e.clientX-pega.x0,e.clientY-pega.y0)>6){pega.mexeu=true;toques=0;clearTimeout(tToque);vida.pegar();vida.anim('pendurado')}
-    const o=quem==='bola'?vida.bola:vida;if(pega.mexeu&&o){o.x=e.clientX-pega.dx;o.y=e.clientY-pega.dy}});
-  const solta=(e)=>{if(pega?.quem!==quem)return;const m=pega.mexeu;pega=null;el.style.cursor='grab';zelo.arrastar(false);
-    if(quem==='bola')vida.soltarBola(...impulso(e.timeStamp));else if(m){vida.soltar(...impulso(e.timeStamp));guardar()}else if(e.type==='pointerup')tocar()};
-  el.addEventListener('pointerup',solta);el.addEventListener('pointercancel',solta);
-}
-const corpo=$('robo').querySelector('.z-tudo');agarrar(corpo,'robo');agarrar(bola,'bola');
-addEventListener('contextmenu',(e)=>{e.preventDefault();zelo.menu()});
-zelo.aoCursor((x,y)=>{mouse={x,y};mirar();tocavel()});
-zelo.aoDeslocar((dx,dy)=>{vida.x+=dx;vida.y+=dy;if(vida.bola){vida.bola.x+=dx;vida.bola.y+=dy}rastro=[];acordar()});
-zelo.aoCorpo((c)=>{if(c.roupa!==robo.escolha){vestir(c.roupa);c.roupa==='anonovo'?contar(3):robo.chuva()}if(c.energia!==vida.energia)vida.espera=2;Object.assign(vida,c);raiz.style.setProperty('--tam',c.tam+'px');acordar()});
-zelo.aoComando((o)=>{if(o==='bola')brincar();if(o==='oi')gesto('acenar');if(o==='guardar')vida.guardarBola();if(o==='canto'){vida.x=innerWidth-vida.tam*.7;vida.y=innerHeight;guardar()}acordar()});
+        // velocidade da mão nos últimos instantes, para arremessar
+        function anotar(e) {
+          rastro.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
+          if (rastro.length > 40) rastro.shift();
+        }
+        function impulso(t) {
+          const r = rastro.filter((p) => t - p.t < 90);
+          if (r.length < 2) return [0, 0];
+          const a = r[0],
+            b = r.at(-1),
+            d = Math.max(0.012, (b.t - a.t) / 1000);
+          return [(b.x - a.x) / d, (b.y - a.y) / d];
+        }
+        let toques = 0,
+          tToque; // 1 = cutucada, 2 = bola, 3 ou mais = cutucou demais
+        function tocar() {
+          toques++;
+          clearTimeout(tToque);
+          tToque = setTimeout(() => {
+            const n = toques;
+            toques = 0;
+            n === 2 ? brincar() : zelo.cutucar(n);
+          }, 300);
+        }
+        // Segurar, arrastar e soltar, igual para o robô e para a bola.
+        function agarrar(el, quem) {
+          el.addEventListener('pointerdown', (e) => {
+            if (e.button || pega) return;
+            el.setPointerCapture(e.pointerId);
+            el.style.cursor = 'grabbing';
+            rastro = [];
+            anotar(e);
+            const o = quem === 'bola' ? vida.bola : vida;
+            if (!o) return;
+            pega = { quem, dx: e.clientX - o.x, dy: e.clientY - o.y, x0: e.clientX, y0: e.clientY, mexeu: false };
+            if (quem === 'bola') {
+              vida.pegarBola();
+              pega.mexeu = true;
+            }
+            acordar();
+            zelo.arrastar(true);
+          });
+          el.addEventListener('pointermove', (e) => {
+            if (pega?.quem !== quem) return;
+            anotar(e);
+            if (!pega.mexeu && Math.hypot(e.clientX - pega.x0, e.clientY - pega.y0) > 6) {
+              pega.mexeu = true;
+              toques = 0;
+              clearTimeout(tToque);
+              vida.pegar();
+              vida.anim('pendurado');
+            }
+            const o = quem === 'bola' ? vida.bola : vida;
+            if (pega.mexeu && o) {
+              o.x = e.clientX - pega.dx;
+              o.y = e.clientY - pega.dy;
+            }
+          });
+          const solta = (e) => {
+            if (pega?.quem !== quem) return;
+            const m = pega.mexeu;
+            pega = null;
+            el.style.cursor = 'grab';
+            zelo.arrastar(false);
+            if (quem === 'bola') vida.soltarBola(...impulso(e.timeStamp));
+            else if (m) {
+              vida.soltar(...impulso(e.timeStamp));
+              guardar();
+            } else if (e.type === 'pointerup') tocar();
+          };
+          el.addEventListener('pointerup', solta);
+          el.addEventListener('pointercancel', solta);
+        }
+        const corpo = $('robo').querySelector('.z-tudo');
+        agarrar(corpo, 'robo');
+        agarrar(bola, 'bola');
+        addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          zelo.menu();
+        });
+        zelo.aoCursor((x, y) => {
+          mouse = { x, y };
+          mirar();
+          tocavel();
+        });
+        zelo.aoDeslocar((dx, dy) => {
+          vida.x += dx;
+          vida.y += dy;
+          if (vida.bola) {
+            vida.bola.x += dx;
+            vida.bola.y += dy;
+          }
+          rastro = [];
+          acordar();
+        });
+        zelo.aoCorpo((c) => {
+          if (c.roupa !== robo.escolha) {
+            vestir(c.roupa);
+            c.roupa === 'anonovo' ? contar(3) : robo.chuva();
+          }
+          if (c.energia !== vida.energia) vida.espera = 2;
+          Object.assign(vida, c);
+          raiz.style.setProperty('--tam', c.tam + 'px');
+          acordar();
+        });
+        zelo.aoComando((o) => {
+          if (o === 'bola') brincar();
+          if (o === 'oi') gesto('acenar');
+          if (o === 'guardar') vida.guardarBola();
+          if (o === 'canto') {
+            vida.x = innerWidth - vida.tam * 0.7;
+            vida.y = innerHeight;
+            guardar();
+          }
+          acordar();
+        });
 
-const lim=(v,a,b)=>Math.max(a,Math.min(Math.max(a,b),v));
-function sobre(){ // o que está debaixo do mouse? O resto da tela deixa o clique passar.
-  if(pega)return true;const{x,y}=mouse,t=vida.tam;
-  if(vida.bola&&Math.hypot(x-vida.bola.x,y-vida.bola.y)<44)return true;
-  if(((x-vida.x)/(t*.4))**2+((y-(vida.y-t*.45))/(t*.42))**2<1)return true;
-  return !!est?.fala&&x>fala.fx&&x<fala.fx+fw&&y>fala.fy&&y<fala.fy+fh;
-}
-function mirar(){if(mouse.x!==mx||mouse.y!==my){mx=mouse.x;my=mouse.y;robo.olhar(mx-vida.x,my-(vida.y-vida.tam*.51));return true}}
-function tocavel(){const s=sobre();if(s!==toca){toca=s;zelo.tocavel(s)}}
-let timer,parado=false;
-function acordar(){if(parado){parado=false;clearTimeout(timer);requestAnimationFrame(quadro)}}
-let antes,quadros=0,conta=0,ult='',ultB='',ultF='',mx,my;
-function quadro(t){
-  const dt=antes===undefined?0:(t-antes)/1000;antes=t;const vivo=!!pega||vida.mexendo(area());
-  if(vivo){quadros++;conta+=dt}if(conta>=2){zelo.fps(Math.round(quadros/conta));quadros=conta=0}
-  const falando=est?.fala&&est.fala.tipo!=='brincar',emCima=toca&&!vida.bola;
-  const amb={area:area(),mouse,quieto:est?.humor==='foco'||est?.atividade==='ausente',calmo:est?.atividade==='jogo'||est?.atividade==='estudo'||est?.emburrado,ocupado:!!falando||!!emCima};
-  let r=Math.min(dt,.25);do{vida.tick(Math.min(r,.05),amb);r-=.05}while(r>0); // parado, um quadro vale por vários passos
-  const T=vida.tam,k=`translate3d(${(vida.x-T/2).toFixed(2)}px,${(vida.y-T).toFixed(2)}px,0)`;
-  if(k!==ult){ult=k;$('robo').style.transform=k}
-  const b=vida.bola;
-  if(b){const kb=`translate3d(${(b.x-45).toFixed(2)}px,${(b.y-45).toFixed(2)}px,0)`;if(kb!==ultB){ultB=kb;bola.style.transform=kb;$('gira').setAttribute('transform',`rotate(${(b.ang*57.3).toFixed(1)})`)}}
-  if(est?.fala){const fx=Math.round(lim(vida.x-fw/2,6,innerWidth-fw-6)),fy=Math.round(Math.max(4,vida.y-T*(visual==='classico'?1:1.06)-fh+2)),kf=fx+','+fy+','+Math.round(vida.x);
-    if(kf!==ultF){ultF=kf;fala.fx=fx;fala.fy=fy;fala.style.transform=`translate3d(${fx}px,${fy}px,0)`;fala.style.setProperty('--bico',lim(vida.x-fx,26,fw-26)+'px')}}
-  if(!mirar()&&b&&!b.presa&&Math.abs(b.vx)>40)robo.olhar(b.x-vida.x,b.y-(vida.y-T*.51));
-  tocavel();
-  if(vivo||vida.mexendo(area()))return requestAnimationFrame(quadro);
-  if(quadros){quadros=conta=0;zelo.fps(0)}
-  parado=true;timer=setTimeout(()=>{parado=false;requestAnimationFrame(quadro)},100); // nada se mexe: descansa
-}
-vida.tick(0,{area:area()});$('robo').style.visibility='visible';requestAnimationFrame(quadro);
-window.__vida=vida;
-})()</script></body></html>
+        const lim = (v, a, b) => Math.max(a, Math.min(Math.max(a, b), v));
+        function sobre() {
+          // o que está debaixo do mouse? O resto da tela deixa o clique passar.
+          if (pega) return true;
+          const { x, y } = mouse,
+            t = vida.tam;
+          if (vida.bola && Math.hypot(x - vida.bola.x, y - vida.bola.y) < 44) return true;
+          if (((x - vida.x) / (t * 0.4)) ** 2 + ((y - (vida.y - t * 0.45)) / (t * 0.42)) ** 2 < 1) return true;
+          return !!est?.fala && x > fala.fx && x < fala.fx + fw && y > fala.fy && y < fala.fy + fh;
+        }
+        // Olha para o mouse.
+        function mirar() {
+          if (mouse.x !== mx || mouse.y !== my) {
+            mx = mouse.x;
+            my = mouse.y;
+            robo.olhar(mx - vida.x, my - (vida.y - vida.tam * 0.51));
+            return true;
+          }
+        }
+        // Avisa a janela se o clique deve pegar nele ou atravessar.
+        function tocavel() {
+          const s = sobre();
+          if (s !== toca) {
+            toca = s;
+            zelo.tocavel(s);
+          }
+        }
+        let timer,
+          parado = false;
+        // Sai do descanso e volta a desenhar quadros.
+        function acordar() {
+          if (parado) {
+            parado = false;
+            clearTimeout(timer);
+            requestAnimationFrame(quadro);
+          }
+        }
+        let antes,
+          quadros = 0,
+          conta = 0,
+          ult = '',
+          ultB = '',
+          ultF = '',
+          mx,
+          my;
+        // Um quadro: física, posição do robô, da bola e do balão. Sem nada se mexendo, passa a 10 por segundo.
+        function quadro(t) {
+          const dt = antes === undefined ? 0 : (t - antes) / 1000;
+          antes = t;
+          const vivo = !!pega || vida.mexendo(area());
+          if (vivo) {
+            quadros++;
+            conta += dt;
+          }
+          if (conta >= 2) {
+            zelo.fps(Math.round(quadros / conta));
+            quadros = conta = 0;
+          }
+          const falando = est?.fala && est.fala.tipo !== 'brincar',
+            emCima = toca && !vida.bola;
+          const amb = {
+            area: area(),
+            mouse,
+            quieto: est?.humor === 'foco' || est?.atividade === 'ausente',
+            calmo: est?.atividade === 'jogo' || est?.atividade === 'estudo' || est?.emburrado,
+            ocupado: !!falando || !!emCima,
+          };
+          let r = Math.min(dt, 0.25);
+          do {
+            vida.tick(Math.min(r, 0.05), amb);
+            r -= 0.05;
+          } while (r > 0); // parado, um quadro vale por vários passos
+          const T = vida.tam,
+            k = `translate3d(${(vida.x - T / 2).toFixed(2)}px,${(vida.y - T).toFixed(2)}px,0)`;
+          if (k !== ult) {
+            ult = k;
+            $('robo').style.transform = k;
+          }
+          const b = vida.bola;
+          if (b) {
+            const kb = `translate3d(${(b.x - 45).toFixed(2)}px,${(b.y - 45).toFixed(2)}px,0)`;
+            if (kb !== ultB) {
+              ultB = kb;
+              bola.style.transform = kb;
+              $('gira').setAttribute('transform', `rotate(${(b.ang * 57.3).toFixed(1)})`);
+            }
+          }
+          if (est?.fala) {
+            const fx = Math.round(lim(vida.x - fw / 2, 6, innerWidth - fw - 6)),
+              fy = Math.round(Math.max(4, vida.y - T * (visual === 'classico' ? 1 : 1.06) - fh + 2)),
+              kf = fx + ',' + fy + ',' + Math.round(vida.x);
+            if (kf !== ultF) {
+              ultF = kf;
+              fala.fx = fx;
+              fala.fy = fy;
+              fala.style.transform = `translate3d(${fx}px,${fy}px,0)`;
+              fala.style.setProperty('--bico', lim(vida.x - fx, 26, fw - 26) + 'px');
+            }
+          }
+          if (!mirar() && b && !b.presa && Math.abs(b.vx) > 40) robo.olhar(b.x - vida.x, b.y - (vida.y - T * 0.51));
+          tocavel();
+          if (vivo || vida.mexendo(area())) return requestAnimationFrame(quadro);
+          if (quadros) {
+            quadros = conta = 0;
+            zelo.fps(0);
+          }
+          parado = true;
+          timer = setTimeout(() => {
+            parado = false;
+            requestAnimationFrame(quadro);
+          }, 100); // nada se mexe: descansa
+        }
+        vida.tick(0, { area: area() });
+        $('robo').style.visibility = 'visible';
+        requestAnimationFrame(quadro);
+        window.__vida = vida;
+      })();
+    </script>
+  </body>
+</html>

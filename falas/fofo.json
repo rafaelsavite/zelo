@@ -1,13 +1,42 @@
 {
-  "jogo": ["Você já tá jogando há {tempo}. Que tal uma paradinha?", "Foram {tempo} de jogo! Seus olhinhos merecem descanso.", "{tempo} jogando, {nome}. Vem esticar as pernas comigo?", "{tempo} de jogo! Que tal uma esticadinha comigo?", "Você tá indo bem! Só que já são {tempo}, hein?"],
-  "estudo": ["Oi, {nome}! Já estudou hoje?", "Hora da perguntinha: teve estudo hoje?", "Um pouquinho por dia já conta. Já estudou?", "Conseguiu estudar um pouquinho hoje?", "Oi, {nome}! Teve estudo hoje?"],
+  "jogo": [
+    "Você já tá jogando há {tempo}. Que tal uma paradinha?",
+    "Foram {tempo} de jogo! Seus olhinhos merecem descanso.",
+    "{tempo} jogando, {nome}. Vem esticar as pernas comigo?",
+    "{tempo} de jogo! Que tal uma esticadinha comigo?",
+    "Você tá indo bem! Só que já são {tempo}, hein?"
+  ],
+  "estudo": [
+    "Oi, {nome}! Já estudou hoje?",
+    "Hora da perguntinha: teve estudo hoje?",
+    "Um pouquinho por dia já conta. Já estudou?",
+    "Conseguiu estudar um pouquinho hoje?",
+    "Oi, {nome}! Teve estudo hoje?"
+  ],
   "metaEstudo": ["{tempo} de estudo hoje! Tô muito orgulhoso.", "Você bateu a meta: {tempo}. Eba!"],
   "estudouSim": ["Eba! Eu sabia!", "Que orgulho de você!"],
   "estudouNao": ["Tudo bem. Amanhã a gente tenta de novo.", "Sem problema, tem dia que é assim."],
   "estudouDepois": ["Combinado! Te chamo daqui a uma hora.", "Tá bom, eu te lembro!"],
-  "pausa": ["Já faz {tempo} que você tá aí. Bora beber uma água?", "Pausa rapidinha? Estica os braços comigo!", "{tempo} sentado! Vamos dar uma voltinha?", "Aguinha? Eu espero aqui, prometo!"],
-  "carinho": ["Posso ganhar um carinho?", "Tô com saudade de um cafuné...", "Você passa a mão na minha cabeça um pouquinho?", "Um cafunezinho? Só um?", "Oi! Minha cabeça tá com saudade da sua mão."],
-  "obrigado": ["Que gostoso!", "Hihi, obrigado!", "Melhor parte do meu dia.", "Você é a melhor pessoa do mundo!", "Meu coração de metal derreteu!"],
+  "pausa": [
+    "Já faz {tempo} que você tá aí. Bora beber uma água?",
+    "Pausa rapidinha? Estica os braços comigo!",
+    "{tempo} sentado! Vamos dar uma voltinha?",
+    "Aguinha? Eu espero aqui, prometo!"
+  ],
+  "carinho": [
+    "Posso ganhar um carinho?",
+    "Tô com saudade de um cafuné...",
+    "Você passa a mão na minha cabeça um pouquinho?",
+    "Um cafunezinho? Só um?",
+    "Oi! Minha cabeça tá com saudade da sua mão."
+  ],
+  "obrigado": [
+    "Que gostoso!",
+    "Hihi, obrigado!",
+    "Melhor parte do meu dia.",
+    "Você é a melhor pessoa do mundo!",
+    "Meu coração de metal derreteu!"
+  ],
   "brincar": ["Eba, bola!", "Joga pra mim, joga pra mim!", "Tô pronto!", "Vou pegar todas!", "Bola! Bola! Bola!"],
   "chamado": ["Oi! Já tô aqui, ó!", "Me chamou? Tô aqui!"],
   "arremesso": ["Uhuuuul!", "De novo, de novo!", "Tô voaaando!", "Olha eu voando!", "Uiiii, que friozinho na barriga!"],
@@ -33,15 +62,32 @@
   "oi@segunda": ["Segundou! A gente consegue, {nome}!"],
   "oi@sexta": ["Sexta-feira! Você foi incrível essa semana!", "Sextou! Olha meu óculos novo!"],
   "sequencia": ["{n} dias seguidos estudando! Que orgulho!", "Uau, {n} dias de estudo sem parar! Dancinha pra você!"],
-  "ontemJogou": ["Ontem foram {tempo} de jogo! Hoje vamos descansar mais?", "Jogou bastante ontem, {tempo}! Cuida dos olhinhos hoje, tá?"],
+  "ontemJogou": [
+    "Ontem foram {tempo} de jogo! Hoje vamos descansar mais?",
+    "Jogou bastante ontem, {tempo}! Cuida dos olhinhos hoje, tá?"
+  ],
   "voltou": ["Você voltou! Senti sua falta!", "Eba, {nome} chegou! Foram {tempo} sem você.", "Oi de novo! Guardei seu lugar!"],
   "voltou@muito": ["{tempo}! Achei que você não voltava mais!", "Que saudade! Foram {tempo} inteirinhas!"],
-  "abrir:lol": ["Hora do LoL! Vou torcer muito por você!", "Boa sorte no Rift, {nome}!", "Vai com calma e se diverte, tá?", "Hoje tem pentakill, eu sinto!"],
+  "abrir:lol": [
+    "Hora do LoL! Vou torcer muito por você!",
+    "Boa sorte no Rift, {nome}!",
+    "Vai com calma e se diverte, tá?",
+    "Hoje tem pentakill, eu sinto!"
+  ],
   "abrir:lol@madrugada": ["LoL a essa hora? Só uma, tá bom?"],
   "ficar:lol": ["{tempo} no LoL! Bebeu aguinha?"],
-  "abrir:claude": ["Oi, Claude! Ele é meu amigo!", "Vocês vão criar o que hoje?", "Manda um beijo pro Claude por mim!", "Que dupla linda vocês dois!"],
+  "abrir:claude": [
+    "Oi, Claude! Ele é meu amigo!",
+    "Vocês vão criar o que hoje?",
+    "Manda um beijo pro Claude por mim!",
+    "Que dupla linda vocês dois!"
+  ],
   "ficar:claude": ["{tempo} criando com o Claude! Que time!"],
-  "abrir:antigravity": ["Vamos flutuar no código!", "Hora de criar coisas legais!", "Boa sorte, {nome}! Os bugs têm medo de você!"],
+  "abrir:antigravity": [
+    "Vamos flutuar no código!",
+    "Hora de criar coisas legais!",
+    "Boa sorte, {nome}! Os bugs têm medo de você!"
+  ],
   "ficar:antigravity": ["{tempo} programando! Não esquece de salvar, tá?"],
   "abrir:roblox": ["Roblox! Me leva junto?", "Eba, bloquinhos!"],
   "ficar:roblox": ["{tempo} de Roblox! Tá se divertindo?"],
@@ -59,7 +105,19 @@
   "pausa@inverno": ["{tempo} no friozinho! Que tal algo bem quentinho?"],
   "pausa@sexta": ["{tempo}! Levanta e dança comigo, é sexta!"],
   "carinho@inverno": ["Tá friozinho... me esquenta com um carinho?"],
-  "vespera": ["Último dia do ano! Obrigado por passar ele comigo, {nome}!", "Tô todo de branco pra virada! Gostou?", "Hoje tem fogos! Vamos contar juntos até a meia-noite?"],
-  "virada": ["FELIZ {ano}, {nome}! Que seja um ano lindo!", "Feliz Ano Novo! Que bom começar {ano} com você!", "{ano} chegou! Um abraço de robô bem apertado!"],
-  "anonovo": ["Primeiro dia de {ano}! Vai ser um ano incrível, {nome}!", "Feliz {ano}! Já fez um pedido hoje?", "Um ano novinho só pra gente, {nome}!"]
+  "vespera": [
+    "Último dia do ano! Obrigado por passar ele comigo, {nome}!",
+    "Tô todo de branco pra virada! Gostou?",
+    "Hoje tem fogos! Vamos contar juntos até a meia-noite?"
+  ],
+  "virada": [
+    "FELIZ {ano}, {nome}! Que seja um ano lindo!",
+    "Feliz Ano Novo! Que bom começar {ano} com você!",
+    "{ano} chegou! Um abraço de robô bem apertado!"
+  ],
+  "anonovo": [
+    "Primeiro dia de {ano}! Vai ser um ano incrível, {nome}!",
+    "Feliz {ano}! Já fez um pedido hoje?",
+    "Um ano novinho só pra gente, {nome}!"
+  ]
 }

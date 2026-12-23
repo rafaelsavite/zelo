@@ -1,15 +1,28 @@
+<div align="center">
+
 # Zelo
 
-Um robozinho que mora no seu segundo monitor. Ele te olha, conta quanto você jogou e estudou, manda você levantar da cadeira e às vezes pede carinho.
+**Um robozinho que mora no seu monitor e cuida de você.**
+
+[![Testes](https://github.com/rafaelsavite/zelo/actions/workflows/testes.yml/badge.svg)](https://github.com/rafaelsavite/zelo/actions/workflows/testes.yml)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-FFC02E)](LICENSE)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-5B35A8)
+
+<img src="docs/zelo.gif" width="480" alt="O Zelo acena, pergunta se você já estudou e dança">
+
+</div>
+
+Ele te olha, conta quanto você jogou e estudou, manda você levantar da cadeira, joga bola e às vezes pede carinho. Pode ser debochado ou fofo, você escolhe.
+
+<img src="docs/roupinhas.png" alt="As roupinhas do Zelo: verão, outono, inverno, primavera, Natal, sexta, sábado, domingo, Ano Novo e sentado com o notebook">
 
 ## Começar (Windows)
-**Com o instalador:** abra o `Zelo-Instalador-0.8.0.exe`. Ele cria o atalho e abre o Zelo; não precisa de Node.js. Como ainda não tem assinatura digital, o Windows pode avisar "editor desconhecido". Para ele abrir junto com o PC, marque **Iniciar com o Windows** no menu.
-
-**Pelo código:**
 1. Instale o [Node.js](https://nodejs.org) 22.12 ou mais novo.
-2. Abra o `Iniciar Zelo.bat`. Na primeira vez ele baixa a janela transparente (Electron); depois abre direto. O robô nasce no segundo monitor, se você tiver um.
-3. Para deixar com a sua cara, abra esta pasta no Claude Code e peça: **"configura o Zelo pra mim"**.
+2. Baixe este projeto em **Code > Download ZIP** e extraia (ou use `git clone https://github.com/rafaelsavite/zelo.git`).
+3. Abra o `Iniciar Zelo.bat`. Na primeira vez ele baixa a janela transparente (Electron); depois abre direto. O robô nasce no segundo monitor, se você tiver um.
+4. Para deixar com a sua cara, use **Ajustes** no menu dele, ou abra a pasta no Claude Code e peça: **"configura o Zelo pra mim"**.
 
+## Brincar com ele
 **Arrastar:** segure e puxe. **Carinho:** esfregue o mouse sem apertar. **Menu:** botão direito nele, ou o ícone perto do relógio (tamanho, sempre na frente, ajustes, fechar).
 
 **Cutucar:** um clique. **Brincar:** dois cliques nele e aparece uma bola. Arremesse: ele corre atrás e chuta. Você também pode arremessar o próprio Zelo.
@@ -40,9 +53,15 @@ Ele lê o nome do programa em foco, o título da janela, o tempo sem mexer no PC
 `node src/avisar.js "Deploy terminou" feliz`. Veja `PROTOCOLO.md`, que também serve para quem quiser fazer um corpo físico.
 
 ## Gerar o instalador
-`npm run instalador` cria `instalador/Zelo-Instalador-<versão>.exe`. `npm run icone` redesenha o ícone a partir do robô. Desinstalar não apaga `%APPDATA%\Zelo`.
+Rode `npm install` antes. `npm run instalador` cria `instalador/Zelo-Instalador-<versão>.exe`. `npm run icone` redesenha o ícone a partir do robô. O instalador não tem assinatura digital, então o Windows pode avisar "editor desconhecido". Só no Zelo instalado aparece no menu a opção **Iniciar com o Windows**. Desinstalar não apaga `%APPDATA%\Zelo`.
 
-## Limites da versão 0.8
+## Limites da versão 0.9
 Só Windows tem sensor de janela. Não conversa por voz e não usa IA nas falas: as frases são prontas, em `falas/`.
 
-Licença MIT. A fonte Baloo 2 vem junto, sob a licença OFL (`web/fontes/OFL.txt`).
+## Contribuir
+Achou um problema ou teve uma ideia? Abra uma [issue](https://github.com/rafaelsavite/zelo/issues). Para mudar o código, comece pelo [CONTRIBUTING.md](CONTRIBUTING.md): tem o mapa do projeto e sugestões para a primeira contribuição.
+
+## Licença
+[MIT](LICENSE): use, mude e compartilhe à vontade. A fonte Baloo 2 vem junto, sob a licença OFL (`web/fontes/OFL.txt`).
+
+League of Legends, Claude, Antigravity, Roblox, Discord e YouTube são marcas de seus donos. O Zelo não é afiliado a nenhum deles.

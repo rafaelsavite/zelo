@@ -1,0 +1,7 @@
+node_modules/
+instalador/
+dados/
+config.json
+package-lock.json
+site/
+*.md
