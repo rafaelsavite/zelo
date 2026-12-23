@@ -36,7 +36,7 @@ label{display:grid;gap:4px;margin-bottom:12px;font-weight:600}label.l{display:fl
 <label class="l"><input id="som" type="checkbox">Som quando ele fala</label>
 <label class="l"><input id="reagir" type="checkbox">Reagir aos programas que eu abro</label>
 <button value="ok">Salvar</button></form></dialog>
-<script src="/robo.js"></script>
+<script src="/calendario.js"></script><script src="/robo.js"></script>
 <script>{
 const $=(i)=>document.getElementById(i),robo=new Robo($('robo'));
 const mandar=(r,b={})=>fetch('/api/'+r,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).catch(()=>{});

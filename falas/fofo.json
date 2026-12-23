@@ -31,7 +31,7 @@
   "oi@madrugada": ["Ainda acordado? Fico aqui com você, mas só um pouquinho, tá?"],
   "oi@fds": ["Fim de semana! Vamos nos divertir!"],
   "oi@segunda": ["Segundou! A gente consegue, {nome}!"],
-  "oi@sexta": ["Sexta-feira! Você foi incrível essa semana!"],
+  "oi@sexta": ["Sexta-feira! Você foi incrível essa semana!", "Sextou! Olha meu óculos novo!"],
   "sequencia": ["{n} dias seguidos estudando! Que orgulho!", "Uau, {n} dias de estudo sem parar! Dancinha pra você!"],
   "ontemJogou": ["Ontem foram {tempo} de jogo! Hoje vamos descansar mais?", "Jogou bastante ontem, {tempo}! Cuida dos olhinhos hoje, tá?"],
   "voltou": ["Você voltou! Senti sua falta!", "Eba, {nome} chegou! Foram {tempo} sem você.", "Oi de novo! Guardei seu lugar!"],
@@ -48,5 +48,15 @@
   "abrir:discord": ["Vai falar com os amigos? Manda oi por mim!", "Discord! Que gostoso ter amigos!"],
   "ficar:discord": ["{tempo} de conversa! Quanta coisa boa!"],
   "abrir:youtube": ["Vamos ver um vídeo? Eu fico do seu ladinho!", "Oba, sessão de cinema!"],
-  "ficar:youtube": ["{tempo} de vídeos! Uma piscadinha longa pros olhos?"]
+  "ficar:youtube": ["{tempo} de vídeos! Uma piscadinha longa pros olhos?"],
+  "oi@sabado": ["Sábado! Vamos jogar alguma coisa juntos?", "Eba, sábado! Já peguei meu controle!"],
+  "oi@domingo": ["Domingo de pijama! Vem descansar comigo?", "Bom domingo, {nome}! Hoje é dia de preguicinha."],
+  "oi@verao": ["Que calorzinho! Quer um pouco do meu sorvete?"],
+  "oi@outono": ["Olha as folhinhas caindo! Gostou do meu cachecol?"],
+  "oi@inverno": ["Brrr, que frio! Se agasalha, tá?"],
+  "oi@primavera": ["Olha a flor que nasceu na minha antena!"],
+  "pausa@verao": ["{tempo} nesse calor! Vamos beber uma aguinha?"],
+  "pausa@inverno": ["{tempo} no friozinho! Que tal algo bem quentinho?"],
+  "pausa@sexta": ["{tempo}! Levanta e dança comigo, é sexta!"],
+  "carinho@inverno": ["Tá friozinho... me esquenta com um carinho?"]
 }

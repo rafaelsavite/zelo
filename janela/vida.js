@@ -92,6 +92,7 @@ class Vida {
   }
 
   aprontar(area, calmo, mouse) {
+    if (this.preferido && this.rnd() < 0.3) return this.gesto(this.preferido); // sexta dança, domingo boceja
     const c = CARDAPIO[calmo ? 'quietinho' : this.energia];
     let n = this.rnd() * Object.values(c).reduce((a, b) => a + b, 0), o = 'acenar';
     for (const k in c) { n -= c[k]; if (n <= 0) { o = k; break; } }

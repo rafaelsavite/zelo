@@ -37,7 +37,7 @@ const mandar = (ev, d) => { for (const r of corpos) r.write(`event: ${ev}\ndata:
 cerebro.aoMudar((e) => mandar('estado', e));
 
 const PORTA = Number(process.env.ZELO_PORTA) || cerebro.config.porta;
-const WEB = { '/': ['index.html', 'text/html'], '/robo.js': ['robo.js', 'text/javascript'], '/solto': ['solto.html', 'text/html'], '/vida.js': ['../janela/vida.js', 'text/javascript'], '/baloo2.woff2': ['fontes/baloo2.woff2', 'font/woff2'] };
+const WEB = { '/': ['index.html', 'text/html'], '/robo.js': ['robo.js', 'text/javascript'], '/solto': ['solto.html', 'text/html'], '/vida.js': ['../janela/vida.js', 'text/javascript'], '/calendario.js': ['calendario.js', 'text/javascript'], '/baloo2.woff2': ['fontes/baloo2.woff2', 'font/woff2'] };
 const servidor = http.createServer((q, r) => {
   const locais = [`127.0.0.1:${PORTA}`, `localhost:${PORTA}`];
   const json = (c, o) => { r.writeHead(c, { 'content-type': 'application/json; charset=utf-8' }); r.end(JSON.stringify(o)); };

@@ -7,7 +7,7 @@ const RAIZ = path.join(__dirname, '..'), TAMANHOS = [16, 20, 24, 32, 40, 48, 64,
 async function desenhar(tamanhos) { // roda dentro da página
   const div = document.createElement('div'); new window.Robo(div);
   const svg = div.querySelector('svg');
-  svg.querySelectorAll('.z-arcos,.z-fechados,.z-bochechas,.z-sombra,.z-extras,.z-gorro,.z-note').forEach((e) => e.remove());
+  svg.querySelectorAll('.z-arcos,.z-fechados,.z-bochechas,.z-sombra,.z-extras,.z-gorro,.z-note,.z-dormir,.z-touca,.z-neon,.z-testa,.z-sorvete,.z-controle,.z-cachecol,.z-flor,.z-pijama').forEach((e) => e.remove());
   const saida = [];
   for (const t of tamanhos) {
     // pequeno: mostra só o busto e engrossa a boca, para o rosto continuar legível

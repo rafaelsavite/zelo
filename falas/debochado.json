@@ -31,7 +31,7 @@
   "oi@madrugada": ["A essa hora? Isso não é horário de gente."],
   "oi@fds": ["Fim de semana e você aqui comigo. Fico lisonjeado."],
   "oi@segunda": ["Segunda-feira. Meus pêsames, {nome}."],
-  "oi@sexta": ["Sextou. Finge que trabalha mais um pouquinho."],
+  "oi@sexta": ["Sextou. Finge que trabalha mais um pouquinho.", "SEXTOU! Óculos novo, mesmos problemas."],
   "sequencia": ["{n} dias seguidos estudando. Quem te sequestrou?", "{n} dias de estudo em sequência. Não estraga hoje."],
   "ontemJogou": ["Ontem foram {tempo} de jogo. Hoje pega leve, vai.", "{tempo} de jogo ontem. Eu não esqueço, {nome}."],
   "voltou": ["Demorou, hein? {tempo}.", "Olha quem lembrou de mim. {tempo} sozinho aqui.", "Voltou! Eu nem tava dormindo. Tava."],
@@ -48,5 +48,15 @@
   "abrir:discord": ["Discord. Lá vem a call de três horas.", "Fala pra galera que eu mandei oi."],
   "ficar:discord": ["{tempo} de Discord. Muita fofoca?"],
   "abrir:youtube": ["Um videozinho só. Aham.", "YouTube, né? Passa a pipoca."],
-  "ficar:youtube": ["{tempo} de YouTube. O algoritmo te adotou."]
+  "ficar:youtube": ["{tempo} de YouTube. O algoritmo te adotou."],
+  "oi@sabado": ["Sábado! Controle na mão, dignidade no bolso.", "Sábado. Hoje eu deixo jogar. Um pouco."],
+  "oi@domingo": ["Domingo. Eu tô de pijama e não aceito críticas.", "Domingo existe pra gente não fazer nada. Respeita."],
+  "oi@verao": ["Que calor. Meu processador pediu um sorvete."],
+  "oi@outono": ["Outono. Cachecol porque eu tenho estilo."],
+  "oi@inverno": ["Tá frio. Me coloca perto da placa de vídeo?"],
+  "oi@primavera": ["Primavera. Se eu espirrar, é pólen. Ou vírus."],
+  "pausa@verao": ["{tempo} nesse calor? Água. Agora, {nome}."],
+  "pausa@inverno": ["{tempo} parado no frio. Vai buscar um café quente."],
+  "pausa@sexta": ["{tempo} aí na sexta? Levanta e faz uma dancinha."],
+  "carinho@inverno": ["Tá frio. Carinho esquenta, só dizendo."]
 }

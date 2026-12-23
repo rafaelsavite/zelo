@@ -5,6 +5,7 @@
 const { app, BrowserWindow, Menu, Tray, dialog, ipcMain, screen, session, shell, systemPreferences } = require('electron');
 const fs = require('fs'), path = require('path'), net = require('net');
 
+const { OPCOES: ROUPAS } = require('../web/calendario');
 const { DADOS, CONFIG, trazerDaVersaoAntiga } = require('../src/pastas');
 
 app.setAppUserModelId('br.zelo.robo'); // o mesmo appId do instalador: junta janela, atalho e ícone na barra
@@ -19,7 +20,7 @@ const ARQ = path.join(DADOS, 'corpo.json'), ICONE = path.join(__dirname, 'icone.
 
 const TAMANHOS = { Pequeno: 170, Médio: 240, Grande: 340 };
 const novato = !fs.existsSync(ARQ);
-let corpo = { tam: 240, naFrente: true, energia: 'normal', gravidade: true, visual: 'dev' }; // px, py: ponto do chão, na área de trabalho inteira
+let corpo = { tam: 240, naFrente: true, energia: 'normal', gravidade: true, visual: 'dev', roupa: 'auto' }; // px, py: ponto do chão, na área de trabalho inteira
 try { corpo = { ...corpo, ...JSON.parse(fs.readFileSync(ARQ, 'utf8')) }; } catch {}
 const guardar = () => { try { fs.writeFileSync(ARQ, JSON.stringify(corpo)); } catch {} };
 
@@ -36,7 +37,7 @@ function irPara(d) {
   const de = areaDa(tela), para = areaDa(d); tela = d;
   jan.setBounds(para); jan.webContents.send('deslocar', de.x - para.x, de.y - para.y);
 }
-const partes = () => ({ tam: corpo.tam, energia: corpo.energia, gravidade: corpo.gravidade });
+const partes = () => ({ tam: corpo.tam, energia: corpo.energia, gravidade: corpo.gravidade, roupa: corpo.roupa });
 const mudar = (o) => { Object.assign(corpo, o); guardar(); jan.webContents.send('corpo', partes()); };
 
 function menu() {
@@ -49,6 +50,7 @@ function menu() {
     { label: 'Energia', submenu: [['quietinho', 'Quietinho (não anda)'], ['normal', 'Normal'], ['sapeca', 'Sapeca']].map(([k, label]) => ({ label, type: 'radio', checked: corpo.energia === k, click: () => mudar({ energia: k }) })) },
     { label: 'Cair no chão quando eu soltar', type: 'checkbox', checked: corpo.gravidade, click: (i) => mudar({ gravidade: i.checked }) },
     { label: 'Visual', submenu: [['dev', 'Dev (moletom e fone)'], ['classico', 'Clássico']].map(([k, label]) => ({ label, type: 'radio', checked: corpo.visual === k, click: () => { corpo.visual = k; guardar(); abrirPagina(); } })) },
+    { label: 'Roupinha', enabled: corpo.visual !== 'classico', submenu: Object.entries(ROUPAS).map(([k, label]) => ({ label: k === 'auto' ? 'Automática (pela data)' : label, type: 'radio', checked: corpo.roupa === k, click: () => mudar({ roupa: k }) })) },
     { label: 'Tamanho', submenu: Object.entries(TAMANHOS).map(([label, tam]) => ({ label, type: 'radio', checked: corpo.tam === tam, click: () => mudar({ tam }) })) },
     { label: 'Sempre na frente', type: 'checkbox', checked: corpo.naFrente, click: (i) => { corpo.naFrente = i.checked; guardar(); jan.setAlwaysOnTop(corpo.naFrente, 'floating'); } },
     { label: 'Voltar para o canto', click: () => jan.webContents.send('comando', 'canto') },

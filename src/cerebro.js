@@ -3,6 +3,8 @@
 // recebe o que os sensores veem e devolve humor + fala.
 // Trocar o corpo (tela, ESP32...) não mexe neste arquivo.
 
+const { estacao, dia: diaEspecial } = require('../web/calendario');
+
 const MIN = 60;
 const INICIO_DO_DIA = 5; // madrugada ainda conta como "ontem"
 
@@ -16,7 +18,8 @@ function momentos(ms) {
   const d = new Date(ms), h = d.getHours(), s = new Date(ms - INICIO_DO_DIA * 3600e3).getDay(), m = [];
   m.push(h < INICIO_DO_DIA ? 'madrugada' : h < 12 ? 'manha' : h < 18 ? 'tarde' : 'noite');
   if (s === 0 || s === 6) m.push('fds'); if (s === 1) m.push('segunda'); if (s === 5) m.push('sexta');
-  return m;
+  if (diaEspecial(d) && s !== 5) m.push(diaEspecial(d));
+  m.push(estacao(d)); return m;
 }
 function duracao(seg) {
   const m = Math.floor(seg / 60), h = Math.floor(m / 60), r = m % 60;

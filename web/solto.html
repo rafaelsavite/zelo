@@ -20,14 +20,15 @@ button{font:inherit;font-size:15px;border:0;border-radius:14px;padding:6px 12px;
 <g id="gira" clip-path="url(#c)"><circle r="26" fill="#FF6B4A"/><path d="M-30-9Q0-19 30-9V9Q0 19-30 9Z" fill="#FFF4DC"/><circle r="7" fill="#7A2E63"/></g><path d="M-16-13q5-7 13-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/><circle class="contorno" r="26" fill="none" stroke="#17101C" stroke-width="3"/></svg></div>
 <div id="robo"></div>
 <div id="fala" role="status"><span id="texto"></span><div id="botoes"></div></div>
-<script src="/robo.js"></script><script src="/vida.js"></script>
+<script src="/calendario.js"></script><script src="/robo.js"></script><script src="/vida.js"></script>
 <script>(async()=>{
 // A janela fica parada, cobrindo o monitor. Só o que está aqui dentro se move,
 // uma vez por quadro do monitor (60, 144, 240 Hz...).
 const $=(i)=>document.getElementById(i),raiz=document.documentElement,visual=new URLSearchParams(location.search).get('visual')||'dev',robo=new Robo($('robo'),visual),fala=$('fala'),bola=$('bola');
 const mandar=(r,b={})=>fetch('/api/'+r,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).catch(()=>{});
 raiz.classList.add(visual);
-const c0=await zelo.corpo();await document.fonts.load('600 17px "Baloo 2"').catch(()=>{}); // antes de medir o balão
+const c0=await zelo.corpo();const vestir=(r)=>{robo.enfeitar(r);vida.preferido=robo.roupa.gesto};
+await document.fonts.load('600 17px "Baloo 2"').catch(()=>{}); // antes de medir o balão
 raiz.style.setProperty('--tam',c0.tam+'px');
 let est=null,falaId,audio,fw=0,fh=0,mouse={x:-999,y:-999},toca=null,pega=null,rastro=[];
 const area=()=>({x:0,y:0,width:innerWidth,height:innerHeight});
@@ -36,6 +37,7 @@ const vida=new Vida({...c0,evento:(n,a,b)=>{
   if(n==='anim')robo.anim(a,b);else if(n==='fala')zelo.fala(a);else if(n==='parou')guardar();
   else if(n==='bola'){bola.style.display=a?'block':'none';zelo.temBola(a)}}});
 
+vestir(c0.roupa);setInterval(()=>vestir(),600e3);setTimeout(()=>robo.chuva(),4000);
 function bip(){try{audio??=new AudioContext();[660,880].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.11;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.17)})}catch{}}
 const es=new EventSource('/api/eventos');
 es.addEventListener('estado',(m)=>{
@@ -74,7 +76,7 @@ const corpo=$('robo').querySelector('.z-tudo');agarrar(corpo,'robo');agarrar(bol
 addEventListener('contextmenu',(e)=>{e.preventDefault();zelo.menu()});
 zelo.aoCursor((x,y)=>{mouse={x,y};mirar();tocavel()});
 zelo.aoDeslocar((dx,dy)=>{vida.x+=dx;vida.y+=dy;if(vida.bola){vida.bola.x+=dx;vida.bola.y+=dy}rastro=[];acordar()});
-zelo.aoCorpo((c)=>{if(c.energia!==vida.energia)vida.espera=2;Object.assign(vida,c);raiz.style.setProperty('--tam',c.tam+'px');acordar()});
+zelo.aoCorpo((c)=>{if(c.roupa!==robo.escolha){vestir(c.roupa);robo.chuva()}if(c.energia!==vida.energia)vida.espera=2;Object.assign(vida,c);raiz.style.setProperty('--tam',c.tam+'px');acordar()});
 zelo.aoComando((o)=>{if(o==='bola')brincar();if(o==='oi')gesto('acenar');if(o==='guardar')vida.guardarBola();if(o==='canto'){vida.x=innerWidth-vida.tam*.7;vida.y=innerHeight;guardar()}acordar()});
 
 const lim=(v,a,b)=>Math.max(a,Math.min(Math.max(a,b),v));
