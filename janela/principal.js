@@ -43,7 +43,7 @@ function menu() {
   const h = zelo.cerebro.estado().hoje, t = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`);
   return Menu.buildFromTemplate([
     { label: `Hoje: ${t(h.jogoMin)} de jogo, ${t(h.estudoMin)} de estudo`, enabled: false },
-    { label: `Fluidez: ${fps || '...'} quadros por segundo (monitor: ${Math.round(tela.displayFrequency) || '?'} Hz)`, enabled: false },
+    { label: fps ? `Fluidez: ${fps} quadros por segundo (monitor: ${Math.round(tela.displayFrequency) || '?'} Hz)` : 'Fluidez: parado, economizando', enabled: false },
     { type: 'separator' },
     { label: temBola ? 'Guardar a bola' : 'Jogar bola', click: () => jan.webContents.send('comando', temBola ? 'guardar' : 'bola') },
     { label: 'Energia', submenu: [['quietinho', 'Quietinho (não anda)'], ['normal', 'Normal'], ['sapeca', 'Sapeca']].map(([k, label]) => ({ label, type: 'radio', checked: corpo.energia === k, click: () => mudar({ energia: k }) })) },
@@ -61,7 +61,7 @@ function menu() {
 }
 function abrirAjustes() {
   if (ajustes) return ajustes.focus();
-  ajustes = new BrowserWindow({ width: 400, height: 500, resizable: false, autoHideMenuBar: true, title: 'Ajustes do Zelo', icon: ICONE, backgroundColor: '#FFF4DC', webPreferences: { spellcheck: false } });
+  ajustes = new BrowserWindow({ width: 400, height: 545, resizable: false, autoHideMenuBar: true, title: 'Ajustes do Zelo', icon: ICONE, backgroundColor: '#FFF4DC', webPreferences: { spellcheck: false } });
   ajustes.loadURL(`http://127.0.0.1:${zelo.PORTA}/?ajustes`);
   ajustes.on('closed', () => { ajustes = null; });
 }
@@ -105,6 +105,7 @@ app.whenReady().then(async () => {
   ipcMain.handle('corpo', () => { const a = areaDa(tela); return { ...partes(), x: corpo.px - a.x, y: corpo.py - a.y }; });
   ipcMain.on('lugar', de((x, y) => { if (!Number.isFinite(x + y)) return; const a = areaDa(tela); corpo.px = Math.round(a.x + x); corpo.py = Math.round(a.y + y); guardar(); }));
   ipcMain.on('fala', de((t) => { if (['brincar', 'arremesso'].includes(t)) zelo.cerebro.brincadeira(Date.now(), t); }));
+  ipcMain.on('cutucar', de((n) => zelo.cerebro.cutucar(Date.now(), Math.trunc(n))));
   ipcMain.on('temBola', de((v) => { temBola = v; }));
   ipcMain.on('tocavel', de((v) => jan.setIgnoreMouseEvents(!v)));
   ipcMain.on('arrastar', de((v) => { arrastando = v; }));
@@ -127,7 +128,7 @@ app.whenReady().then(async () => {
     if (arrastando) { const d = screen.getDisplayNearestPoint(c); if (d.id !== tela.id) irPara(d); }
     const a = areaDa(tela), x = c.x - a.x, y = c.y - a.y;
     if (x !== ux || y !== uy) { ux = x; uy = y; jan.webContents.send('cursor', x, y); }
-  }, 16);
+  }, 33);
 
   bandeja = new Tray(ICONE);
   bandeja.setToolTip('Zelo'); bandeja.on('click', () => bandeja.popUpContextMenu(menu())); bandeja.on('right-click', () => bandeja.popUpContextMenu(menu()));

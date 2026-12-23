@@ -35,37 +35,41 @@ function bip(){try{audio??=new AudioContext();[660,880].forEach((f,i)=>{const o=
 const es=new EventSource('/api/eventos');
 es.addEventListener('estado',(m)=>{
   const e=JSON.parse(m.data),primeiro=!est;est=e;robo.humor(e.humor);
+  raiz.classList.toggle('animado',!!e.animado);vida.animado=!!e.animado;
   raiz.classList.toggle('calma',e.humor==='foco'||e.atividade==='jogo'); // jogando: não gasta placa de vídeo respirando
   if(e.fala?.id===falaId)return;falaId=e.fala?.id;fala.classList.toggle('on',!!e.fala);if(!e.fala)return;
   $('texto').textContent=e.fala.texto;
   $('botoes').replaceChildren(...e.fala.botoes.map(b=>{const x=document.createElement('button');x.textContent=b.texto;x.onclick=()=>mandar('resposta',{valor:b.valor});return x}));
   fw=fala.offsetWidth;fh=fala.offsetHeight;
-  if(e.ajustes.som&&!primeiro&&!['partida','obrigado','brincar'].includes(e.fala.tipo))bip();
+  if(e.fala.gesto)gesto(e.fala.gesto);acordar();
+  if(e.ajustes.som&&!primeiro&&!['partida','obrigado','brincar','reacao'].includes(e.fala.tipo))bip();
 });
 robo.aoCarinho=()=>mandar('carinho');
-function brincar(){if(est?.humor==='foco')return;vida.jogarBola(area());zelo.fala('brincar')}
+function gesto(g){if(est?.humor!=='foco'&&est?.atividade!=='jogo'&&!pega&&!vida.noAr&&!vida.bola){vida.gesto(g);acordar()}}
+function brincar(){if(est?.humor==='foco')return;acordar();vida.jogarBola(area());zelo.fala('brincar')}
 
 // velocidade da mão nos últimos instantes, para arremessar
 function anotar(e){rastro.push({t:e.timeStamp,x:e.clientX,y:e.clientY});if(rastro.length>40)rastro.shift()}
 function impulso(t){const r=rastro.filter(p=>t-p.t<90);if(r.length<2)return[0,0];const a=r[0],b=r.at(-1),d=Math.max(.012,(b.t-a.t)/1000);return[(b.x-a.x)/d,(b.y-a.y)/d]}
+let toques=0,tToque; // 1 = cutucada, 2 = bola, 3 ou mais = cutucou demais
+function tocar(){toques++;clearTimeout(tToque);tToque=setTimeout(()=>{const n=toques;toques=0;n===2?brincar():zelo.cutucar(n)},300)}
 function agarrar(el,quem){
   el.addEventListener('pointerdown',(e)=>{if(e.button||pega)return;el.setPointerCapture(e.pointerId);el.style.cursor='grabbing';rastro=[];anotar(e);
     const o=quem==='bola'?vida.bola:vida;if(!o)return;pega={quem,dx:e.clientX-o.x,dy:e.clientY-o.y,x0:e.clientX,y0:e.clientY,mexeu:false};
-    if(quem==='bola'){vida.pegarBola();pega.mexeu=true}zelo.arrastar(true)});
+    if(quem==='bola'){vida.pegarBola();pega.mexeu=true}acordar();zelo.arrastar(true)});
   el.addEventListener('pointermove',(e)=>{if(pega?.quem!==quem)return;anotar(e);
-    if(!pega.mexeu&&Math.hypot(e.clientX-pega.x0,e.clientY-pega.y0)>6){pega.mexeu=true;vida.pegar();vida.anim('pendurado')}
+    if(!pega.mexeu&&Math.hypot(e.clientX-pega.x0,e.clientY-pega.y0)>6){pega.mexeu=true;toques=0;clearTimeout(tToque);vida.pegar();vida.anim('pendurado')}
     const o=quem==='bola'?vida.bola:vida;if(pega.mexeu&&o){o.x=e.clientX-pega.dx;o.y=e.clientY-pega.dy}});
   const solta=(e)=>{if(pega?.quem!==quem)return;const m=pega.mexeu;pega=null;el.style.cursor='grab';zelo.arrastar(false);
-    if(quem==='bola')vida.soltarBola(...impulso(e.timeStamp));else if(m){vida.soltar(...impulso(e.timeStamp));guardar()}};
+    if(quem==='bola')vida.soltarBola(...impulso(e.timeStamp));else if(m){vida.soltar(...impulso(e.timeStamp));guardar()}else if(e.type==='pointerup')tocar()};
   el.addEventListener('pointerup',solta);el.addEventListener('pointercancel',solta);
 }
 const corpo=$('robo').querySelector('.z-tudo');agarrar(corpo,'robo');agarrar(bola,'bola');
-corpo.addEventListener('dblclick',brincar);
 addEventListener('contextmenu',(e)=>{e.preventDefault();zelo.menu()});
-zelo.aoCursor((x,y)=>{mouse={x,y}});
-zelo.aoDeslocar((dx,dy)=>{vida.x+=dx;vida.y+=dy;if(vida.bola){vida.bola.x+=dx;vida.bola.y+=dy}rastro=[]});
-zelo.aoCorpo((c)=>{if(c.energia!==vida.energia)vida.espera=2;Object.assign(vida,c);raiz.style.setProperty('--tam',c.tam+'px')});
-zelo.aoComando((o)=>{if(o==='bola')brincar();if(o==='oi'&&est?.humor!=='foco'&&!pega&&!vida.noAr)vida.gesto('acenar');if(o==='guardar')vida.guardarBola();if(o==='canto'){vida.x=innerWidth-vida.tam*.7;vida.y=innerHeight;guardar()}});
+zelo.aoCursor((x,y)=>{mouse={x,y};mirar();tocavel()});
+zelo.aoDeslocar((dx,dy)=>{vida.x+=dx;vida.y+=dy;if(vida.bola){vida.bola.x+=dx;vida.bola.y+=dy}rastro=[];acordar()});
+zelo.aoCorpo((c)=>{if(c.energia!==vida.energia)vida.espera=2;Object.assign(vida,c);raiz.style.setProperty('--tam',c.tam+'px');acordar()});
+zelo.aoComando((o)=>{if(o==='bola')brincar();if(o==='oi')gesto('acenar');if(o==='guardar')vida.guardarBola();if(o==='canto'){vida.x=innerWidth-vida.tam*.7;vida.y=innerHeight;guardar()}acordar()});
 
 const lim=(v,a,b)=>Math.max(a,Math.min(Math.max(a,b),v));
 function sobre(){ // o que está debaixo do mouse? O resto da tela deixa o clique passar.
@@ -74,22 +78,28 @@ function sobre(){ // o que está debaixo do mouse? O resto da tela deixa o cliqu
   if(((x-vida.x)/(t*.4))**2+((y-(vida.y-t*.45))/(t*.42))**2<1)return true;
   return !!est?.fala&&x>fala.fx&&x<fala.fx+fw&&y>fala.fy&&y<fala.fy+fh;
 }
+function mirar(){if(mouse.x!==mx||mouse.y!==my){mx=mouse.x;my=mouse.y;robo.olhar(mx-vida.x,my-(vida.y-vida.tam*.51));return true}}
+function tocavel(){const s=sobre();if(s!==toca){toca=s;zelo.tocavel(s)}}
+let timer,parado=false;
+function acordar(){if(parado){parado=false;clearTimeout(timer);requestAnimationFrame(quadro)}}
 let antes,quadros=0,conta=0,ult='',ultB='',ultF='',mx,my;
 function quadro(t){
-  const dt=antes===undefined?0:(t-antes)/1000;antes=t;
-  quadros++;conta+=dt;if(conta>=2){zelo.fps(Math.round(quadros/conta));quadros=conta=0}
+  const dt=antes===undefined?0:(t-antes)/1000;antes=t;const vivo=!!pega||vida.mexendo(area());
+  if(vivo){quadros++;conta+=dt}if(conta>=2){zelo.fps(Math.round(quadros/conta));quadros=conta=0}
   const falando=est?.fala&&est.fala.tipo!=='brincar',emCima=toca&&!vida.bola;
-  vida.tick(dt,{area:area(),mouse,quieto:est?.humor==='foco'||est?.atividade==='ausente',calmo:est?.atividade==='jogo'||est?.atividade==='estudo',ocupado:!!falando||!!emCima});
+  const amb={area:area(),mouse,quieto:est?.humor==='foco'||est?.atividade==='ausente',calmo:est?.atividade==='jogo'||est?.atividade==='estudo'||est?.emburrado,ocupado:!!falando||!!emCima};
+  let r=Math.min(dt,.25);do{vida.tick(Math.min(r,.05),amb);r-=.05}while(r>0); // parado, um quadro vale por vários passos
   const T=vida.tam,k=`translate3d(${(vida.x-T/2).toFixed(2)}px,${(vida.y-T).toFixed(2)}px,0)`;
   if(k!==ult){ult=k;$('robo').style.transform=k}
   const b=vida.bola;
   if(b){const kb=`translate3d(${(b.x-45).toFixed(2)}px,${(b.y-45).toFixed(2)}px,0)`;if(kb!==ultB){ultB=kb;bola.style.transform=kb;$('gira').setAttribute('transform',`rotate(${(b.ang*57.3).toFixed(1)})`)}}
   if(est?.fala){const fx=Math.round(lim(vida.x-fw/2,6,innerWidth-fw-6)),fy=Math.round(Math.max(4,vida.y-T-fh+2)),kf=fx+','+fy+','+Math.round(vida.x);
     if(kf!==ultF){ultF=kf;fala.fx=fx;fala.fy=fy;fala.style.transform=`translate3d(${fx}px,${fy}px,0)`;fala.style.setProperty('--bico',lim(vida.x-fx,26,fw-26)+'px')}}
-  if(mouse.x!==mx||mouse.y!==my){mx=mouse.x;my=mouse.y;robo.olhar(mx-vida.x,my-(vida.y-T*.51))}
-  else if(b&&!b.presa&&Math.abs(b.vx)>40)robo.olhar(b.x-vida.x,b.y-(vida.y-T*.51));
-  const s=sobre();if(s!==toca){toca=s;zelo.tocavel(s)}
-  requestAnimationFrame(quadro);
+  if(!mirar()&&b&&!b.presa&&Math.abs(b.vx)>40)robo.olhar(b.x-vida.x,b.y-(vida.y-T*.51));
+  tocavel();
+  if(vivo||vida.mexendo(area()))return requestAnimationFrame(quadro);
+  if(quadros){quadros=conta=0;zelo.fps(0)}
+  parado=true;timer=setTimeout(()=>{parado=false;requestAnimationFrame(quadro)},100); // nada se mexe: descansa
 }
 vida.tick(0,{area:area()});$('robo').style.visibility='visible';requestAnimationFrame(quadro);
 window.__vida=vida;

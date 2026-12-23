@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
 const { spawn } = require('child_process');
-const { Cerebro } = require('./cerebro');
+const { Cerebro, diaDe } = require('./cerebro');
 const { Partida } = require('./sensores/lol');
 const { RAIZ, DADOS, CONFIG: ARQ, trazerDaVersaoAntiga } = require('./pastas');
 
@@ -17,15 +17,19 @@ function carregar() {
   return { ...exemplo, ...c, estudo: { ...exemplo.estudo, ...c.estudo } };
 }
 const falas = Object.fromEntries(fs.readdirSync(path.join(RAIZ, 'falas')).filter((f) => f.endsWith('.json')).map((f) => [f.slice(0, -5), ler(path.join(RAIZ, 'falas', f), {})]));
-const cerebro = new Cerebro({ config: carregar() || exemplo, falas, salvo: ler(path.join(DADOS, 'hoje.json')) });
+const HIST = path.join(DADOS, 'historico.json'), historico = ler(HIST, []);
+function arquivar(d) {
+  if (historico.some((h) => h.dia === d.dia)) return;
+  historico.push({ dia: d.dia, jogoMin: Math.round(d.jogo / 60), estudoMin: Math.round(d.estudo / 60), ativoMin: Math.round(d.ativo / 60), estudou: d.estudou });
+  gravar(HIST, historico);
+}
+const salvo = ler(path.join(DADOS, 'hoje.json'));
+if (salvo?.dia && salvo.dia !== diaDe(Date.now())) arquivar(salvo); // o PC foi desligado antes de o dia virar
+const cerebro = new Cerebro({ config: carregar() || exemplo, falas, salvo, historico });
 fs.watchFile(ARQ, { interval: 1500 }, () => { const c = carregar(); if (c) { cerebro.config = c; cerebro.avisarMudanca(); } });
 
 const salvar = () => gravar(path.join(DADOS, 'hoje.json'), cerebro.dia);
-cerebro.aoVirarDia = (d) => {
-  const f = path.join(DADOS, 'historico.json'), h = ler(f, []);
-  h.push({ dia: d.dia, jogoMin: Math.round(d.jogo / 60), estudoMin: Math.round(d.estudo / 60), ativoMin: Math.round(d.ativo / 60), estudou: d.estudou });
-  gravar(f, h);
-};
+cerebro.aoVirarDia = arquivar;
 
 // ---- corpo: qualquer coisa que escute /api/eventos (hoje a janela, amanhã um ESP32)
 const corpos = new Set(); let jaTeveCorpo = false, sair = null;
@@ -75,6 +79,7 @@ const servidor = http.createServer((q, r) => {
       if (typeof b.nome === 'string') c.nome = b.nome.slice(0, 40);
       if (falas[b.personalidade]) c.personalidade = b.personalidade;
       if (typeof b.som === 'boolean') c.som = b.som;
+      if (typeof b.reagir === 'boolean') c.reagir = b.reagir;
       if (b.metaMin >= 5 && b.metaMin <= 720) c.estudo = { ...c.estudo, metaMin: Number(b.metaMin) };
       if (b.maxFalasPorDia >= 0 && b.maxFalasPorDia <= 40) c.maxFalasPorDia = Number(b.maxFalasPorDia);
       gravar(ARQ, c); cerebro.config = carregar(); cerebro.avisarMudanca();
@@ -94,7 +99,7 @@ const SENSOR = path.join(__dirname, 'sensores', 'windows.ps1').replace(/app\.asa
 let visto = { processo: '', titulo: '', ociosoSeg: 0 }, sensor = null;
 function abrirSensor(aoVerTelas) {
   if (process.platform !== 'win32') { console.log('Sensor de janela só existe para Windows por enquanto; o resto funciona.'); return aoVerTelas([]); }
-  sensor = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', SENSOR, '-PaiPid', String(process.pid)], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+  sensor = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', SENSOR, '-PaiPid', String(process.pid), ...(process.env.ZELO_SEM_JANELA ? ['-SemCursor'] : [])], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
   let resto = ''; sensor.stdout.setEncoding('utf8');
   sensor.stdout.on('data', (d) => {
     const linhas = (resto + d).split(/\r?\n/); resto = linhas.pop();

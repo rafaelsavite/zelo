@@ -1,7 +1,7 @@
 # Zelo - sensor do Windows. Le APENAS: nome do programa em foco, titulo da
 # janela, tempo sem mexer no mouse/teclado e posicao do cursor.
 # Nao le teclas, nao tira print, nao toca na memoria de nenhum programa.
-param([int]$PaiPid = 0)
+param([int]$PaiPid = 0, [switch]$SemCursor) # SemCursor: a janela do Electron ja sabe onde esta o mouse
 $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 Add-Type -AssemblyName System.Windows.Forms
@@ -32,15 +32,15 @@ $telas = @([System.Windows.Forms.Screen]::AllScreens | ForEach-Object {
 $n = 0; $ux = 0; $uy = 0
 while ($true) {
   $p = New-Object Zelo+PT
-  if ([Zelo]::GetCursorPos([ref]$p) -and (($p.X -ne $ux) -or ($p.Y -ne $uy))) {
+  if (-not $SemCursor -and [Zelo]::GetCursorPos([ref]$p) -and (($p.X -ne $ux) -or ($p.Y -ne $uy))) {
     $ux = $p.X; $uy = $p.Y
     [Console]::WriteLine('{"tipo":"cursor","x":' + $ux + ',"y":' + $uy + '}')
   }
-  if ($n % 13 -eq 0) {
+  if ($SemCursor -or $n % 13 -eq 0) {
     if ($PaiPid -and -not (Get-Process -Id $PaiPid)) { exit }
     $proc = (Get-Process -Id ([Zelo]::Pid())).ProcessName
     [Console]::WriteLine((@{ tipo = 'janela'; processo = [string]$proc; titulo = [Zelo]::Titulo(); ociosoSeg = [Zelo]::Ocioso() } | ConvertTo-Json -Compress))
   }
   $n++
-  Start-Sleep -Milliseconds 150
+  Start-Sleep -Milliseconds $(if ($SemCursor) { 2000 } else { 150 })
 }

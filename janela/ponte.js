@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('zelo', {
   corpo: () => ipc.invoke('corpo'),
   lugar: (x, y) => ipc.send('lugar', +x, +y),
   fala: (t) => ipc.send('fala', String(t)),
+  cutucar: (n) => ipc.send('cutucar', +n),
   temBola: (v) => ipc.send('temBola', !!v),
   tocavel: (v) => ipc.send('tocavel', !!v),
   arrastar: (v) => ipc.send('arrastar', !!v),

@@ -3,9 +3,9 @@ const t = require('node:test'), a = require('node:assert'), fs = require('fs'), 
 const { Cerebro, duracao } = require('../src/cerebro'); const { Partida } = require('../src/sensores/lol');
 const R = path.join(__dirname, '..'), le = (f) => JSON.parse(fs.readFileSync(path.join(R, f), 'utf8'));
 const falas = { debochado: le('falas/debochado.json'), fofo: le('falas/fofo.json') };
-function novo(hora = 14, extra = {}) {
+function novo(hora = 14, extra = {}, historico = []) {
   let agora = new Date(2026, 11, 23, hora, 0, 0).getTime(); const ditas = [];
-  const c = new Cerebro({ config: { ...le('config.exemplo.json'), nome: 'Teste', ...extra }, falas, agora });
+  const c = new Cerebro({ config: { ...le('config.exemplo.json'), nome: 'Teste', reagir: false, ...extra }, falas, historico, agora });
   c.aoMudar((e) => { if (e.fala && ditas.at(-1)?.id !== e.fala.id) ditas.push({ ...e.fala, em: agora }); });
   return { c, ditas, get agora() { return agora; }, passar(min, s) { for (let i = 0; i < min * 30; i++) { agora += 2000; c.tick(agora, { processo: '', titulo: '', ociosoSeg: 0, ...s }, 2); } } };
 }

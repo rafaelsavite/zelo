@@ -6,6 +6,8 @@
   "fecharComJanela": true,
   "maxFalasPorDia": 6,
   "intervaloMinimoMin": 40,
+  "reagir": true,
+  "maxReacoesPorDia": 12,
   "avisoJogoMin": 120,
   "repetirAvisoJogoMin": 60,
   "pausaCadaMin": 90,
@@ -19,5 +21,13 @@
     "titulos": ["moodle", "utfpr", "udemy", "coursera", "duolingo", "tcc"]
   },
   "jogos": ["League of Legends", "cs2", "VALORANT-Win64-Shipping", "RobloxPlayerBeta", "dota2", "GTA5", "FortniteClient-Win64-Shipping"],
+  "reacoes": [
+    { "id": "lol", "processos": ["LeagueClientUx", "LeagueClient", "League of Legends"], "gesto": "danca" },
+    { "id": "claude", "processos": ["claude"], "titulos": ["- claude", "claude - ", "✳"], "gesto": "acenar" },
+    { "id": "antigravity", "processos": ["Antigravity IDE", "Antigravity"], "gesto": "cambalhota" },
+    { "id": "roblox", "processos": ["RobloxPlayerBeta"], "gesto": "pular" },
+    { "id": "discord", "processos": ["Discord"], "gesto": "acenar" },
+    { "id": "youtube", "titulos": ["- youtube"], "gesto": "espreguicar" }
+  ],
   "lembretes": []
 }

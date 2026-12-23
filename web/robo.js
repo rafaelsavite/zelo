@@ -38,24 +38,22 @@
   <g class="z-extras"></g></svg>`;
   const CSS = `.zelo svg{width:100%;height:100%;display:block;overflow:visible;touch-action:none;user-select:none}
   .zelo *{transform-box:fill-box}.z-rosto,.z-olhar{transform-box:view-box!important}
-  .z-tudo{transform-origin:50% 100%;animation:z-resp 3.8s ease-in-out infinite}
-  .z-antena{transform-box:view-box!important;transform-origin:200px 84px;animation:z-ant 3.8s ease-in-out infinite}
+  .z-tudo{transform-origin:50% 100%}
+  .z-antena{transform-box:view-box!important;transform-origin:200px 84px}
   .z-pe,.z-pd{transform-origin:50% 50%;transition:transform .25s}.z-oe,.z-od{transform-origin:50% 50%;transition:transform .12s}
   .z-bochechas{opacity:0;transition:opacity .3s}.z-arcos,.z-fechados{display:none}
-  @keyframes z-resp{50%{transform:scale(1.012,.984)}}@keyframes z-ant{50%{transform:rotate(5deg)}}
   @keyframes z-pulo{0%,100%{transform:none}25%{transform:scale(1.06,.92)}55%{transform:translateY(-26px) scale(.97,1.04)}}
   @keyframes z-treme{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
   @keyframes z-dengo{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
   @keyframes z-sobe{from{opacity:1;transform:translateY(0) scale(.6)}to{opacity:0;transform:translateY(-90px) scale(1.15)}}
   .z-sobe{animation:z-sobe 1.8s ease-out forwards}
-  [data-h=feliz] .z-tudo{animation:z-pulo .6s ease-in-out 3,z-resp 3.8s ease-in-out 1.8s infinite}
-  [data-h=surpreso] .z-tudo{animation:z-pulo .5s ease-in-out 1,z-resp 3.8s ease-in-out .5s infinite}
-  [data-h=bravo] .z-tudo{animation:z-treme .12s linear 6,z-resp 3.8s ease-in-out .8s infinite}
-  [data-h=carinho] .z-tudo,[data-h=carente] .z-tudo{animation:z-dengo 1.8s ease-in-out infinite}
-  [data-h=sono] .z-tudo{animation-duration:6s}
+  [data-h=feliz] .z-tudo{animation:z-pulo .6s ease-in-out 3}
+  [data-h=surpreso] .z-tudo{animation:z-pulo .5s ease-in-out 1}
+  [data-h=bravo] .z-tudo{animation:z-treme .12s linear 6}
+  [data-h=carinho] .z-tudo{animation:z-dengo 1.8s ease-in-out infinite}
   [data-h=feliz] .z-arcos,[data-h=carinho] .z-arcos,[data-h=sono] .z-fechados{display:block}
   [data-h=feliz] .z-abertos,[data-h=carinho] .z-abertos,[data-h=sono] .z-abertos{display:none}
-  [data-h=feliz] .z-bochechas,[data-h=carinho] .z-bochechas,[data-h=carente] .z-bochechas{opacity:1}
+  [data-h=feliz] .z-bochechas,[data-h=carinho] .z-bochechas,[data-h=carente] .z-bochechas,.animado [data-h=normal] .z-bochechas{opacity:1}
   [data-h=bravo] .z-pe{transform:translateY(18px) rotate(20deg)}[data-h=bravo] .z-pd{transform:translateY(18px) rotate(-20deg)}
   [data-h=triste] .z-pe,[data-h=carente] .z-pe{transform:translateY(12px) rotate(-18deg)}[data-h=triste] .z-pd,[data-h=carente] .z-pd{transform:translateY(12px) rotate(18deg)}
   [data-h=foco] .z-pe,[data-h=foco] .z-pd{transform:translateY(20px)}
@@ -71,7 +69,6 @@
   @keyframes z-chute{40%{transform:rotate(calc(-55deg*var(--d,1))) translateY(-10px)}}
   @keyframes z-bate{0%,100%{transform:rotate(calc(var(--b)*50deg))}50%{transform:rotate(calc(var(--b)*98deg))}}
   .z-braco-e{--b:1}.z-braco-d{--b:-1}
-  [data-h=foco] .z-tudo,[data-h=foco] .z-antena,.calma .z-tudo,.calma .z-antena{animation:none}
   [data-a=andar] .z-tudo{animation:z-ginga .7s ease-in-out infinite}[data-a=correr] .z-tudo{animation:z-ginga .32s ease-in-out infinite}
   [data-a=andar] .z-perna-e{animation:z-passo .7s linear infinite}[data-a=andar] .z-perna-d{animation:z-passo .7s linear .35s infinite}
   [data-a=correr] .z-perna-e{animation:z-passo .32s linear infinite}[data-a=correr] .z-perna-d{animation:z-passo .32s linear .16s infinite}
@@ -97,22 +94,35 @@
       this.$ = (c) => el.querySelector(c);
       this.x = this.y = this.ax = this.ay = 0; this.ultimoOlhar = 0; this.aoCarinho = null;
       this.humor('normal');
-      const passo = (t) => {
+      this.calmo = matchMedia('(prefers-reduced-motion:reduce)'); this.escrito = {};
+      // Só corre quando o olhar se mexe. Parado, respira a ~15 quadros por segundo:
+      // animação infinita em CSS redesenharia tudo na taxa do monitor (144, 240 Hz...).
+      this.passo = (t) => {
+        const dt = Math.min(.1, (t - (this.antes ?? t)) / 1000), k = 1 - Math.exp(-9 * dt); this.antes = t;
         // sem ninguém por perto, olha em volta de vez em quando e volta pra você
         if (t - this.ultimoOlhar > 5000) { this.ultimoOlhar = t - 1500 - Math.random() * 2000; const q = Math.random(); this.ax = q < .5 ? 0 : (Math.random() * 2 - 1) * .8; this.ay = q < .5 ? 0 : (Math.random() * 2 - 1) * .5; }
         if (this.rumo) { this.ax = this.rumo * .9; this.ay = .1; }
-        this.x += (this.ax - this.x) * .14; this.y += (this.ay - this.y) * .14;
-        this.$('.z-rosto').style.transform = `translate(${(this.x * 11).toFixed(1)}px,${(this.y * 7).toFixed(1)}px)`;
-        this.$('.z-olhar').style.transform = `translate(${(this.x * 17).toFixed(1)}px,${(this.y * 11).toFixed(1)}px)`;
-        requestAnimationFrame(passo);
+        const mexendo = Math.abs(this.ax - this.x) + Math.abs(this.ay - this.y) > .01;
+        if (mexendo) { this.x += (this.ax - this.x) * k; this.y += (this.ay - this.y) * k; }
+        this.mover('.z-rosto', `translate(${(this.x * 11).toFixed(1)}px,${(this.y * 7).toFixed(1)}px)`);
+        this.mover('.z-olhar', `translate(${(this.x * 17).toFixed(1)}px,${(this.y * 11).toFixed(1)}px)`);
+        this.respirar(t / 1000);
+        this.rapido = mexendo; this.timer = setTimeout(() => requestAnimationFrame(this.passo), mexendo ? 8 : 60);
       };
-      requestAnimationFrame(passo);
+      requestAnimationFrame(this.passo);
       const piscar = () => {
         for (const o of ['.z-oe', '.z-od']) { const e = this.$(o); e.style.transform = 'scaleY(.08)'; setTimeout(() => { e.style.transform = ''; }, 130); }
         setTimeout(piscar, 2200 + Math.random() * 3800);
       };
       setTimeout(piscar, 1800);
       this.ouvirCarinho();
+    }
+    mover(c, v) { if (this.escrito[c] !== v) { this.escrito[c] = v; this.$(c).style.transform = v; } }
+    respirar(s) {
+      if (this.calmo.matches || this.h === 'foco' || this.el.closest('.calma')) { this.mover('.z-tudo', ''); return this.mover('.z-antena', ''); }
+      const o = (1 - Math.cos(s * 2 * Math.PI / (this.h === 'sono' ? 6 : 3.8))) / 2;
+      this.mover('.z-tudo', this.h === 'carente' ? `rotate(${(4 * Math.sin(s * 2 * Math.PI / 1.8)).toFixed(2)}deg)` : `scale(${(1 + .012 * o).toFixed(4)},${(1 - .016 * o).toFixed(4)})`);
+      this.mover('.z-antena', `rotate(${(5 * o).toFixed(1)}deg)`);
     }
     humor(h) {
       if (!BOCA[h]) h = 'normal';
@@ -138,7 +148,7 @@
       this.$('.z-extras').append(t); setTimeout(() => t.remove(), 1800);
     }
     // dx,dy em pixels de tela, a partir do rosto
-    olhar(dx, dy) { const d = Math.hypot(dx, dy) || 1, f = Math.min(1, d / 420); this.ax = dx / d * f; this.ay = dy / d * f; this.ultimoOlhar = performance.now(); }
+    olhar(dx, dy) { const d = Math.hypot(dx, dy) || 1, f = Math.min(1, d / 420); this.ax = dx / d * f; this.ay = dy / d * f; this.ultimoOlhar = performance.now(); if (!this.rapido && this.timer) { this.rapido = true; clearTimeout(this.timer); requestAnimationFrame(this.passo); } }
     centro() { const r = this.el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .49 }; }
     ouvirCarinho() { // esfregar o mouse (ou o dedo) em cima dele
       let soma = 0, px, py, t0 = 0, trava = 0;

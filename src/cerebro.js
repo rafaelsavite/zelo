@@ -11,6 +11,13 @@ function diaDe(ms) {
   const d = new Date(ms - INICIO_DO_DIA * 3600e3);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+// Momentos em que valem falas extras, em chaves como "oi@manha" ou "pausa@fds".
+function momentos(ms) {
+  const d = new Date(ms), h = d.getHours(), s = new Date(ms - INICIO_DO_DIA * 3600e3).getDay(), m = [];
+  m.push(h < INICIO_DO_DIA ? 'madrugada' : h < 12 ? 'manha' : h < 18 ? 'tarde' : 'noite');
+  if (s === 0 || s === 6) m.push('fds'); if (s === 1) m.push('segunda'); if (s === 5) m.push('sexta');
+  return m;
+}
 function duracao(seg) {
   const m = Math.floor(seg / 60), h = Math.floor(m / 60), r = m % 60;
   if (!h) return `${m} min`;
@@ -18,7 +25,7 @@ function duracao(seg) {
 }
 
 class Cerebro {
-  constructor({ config, falas, salvo, agora = Date.now(), aleatorio = Math.random }) {
+  constructor({ config, falas, salvo, historico = [], agora = Date.now(), aleatorio = Math.random }) {
     this.config = config; this.falas = falas; this.aleatorio = aleatorio;
     this.ouvintes = [];
     this.sessaoJogo = 0; this.semJogo = 0; this.proximoAvisoJogo = 0;
@@ -26,18 +33,25 @@ class Cerebro {
     this.fala = null; this.humorTemp = null; this.ultimaReacao = 0; this.ultimaFrase = {};
     this.atividade = 'outro'; this.ausente = false;
     this.ultimoCarinho = agora; this.ultimaFala = 0;
+    this.historico = historico; this.relogio = agora;
+    this.ausenteDesde = 0; this.ultimoOi = 0; this.ultimaDoMundo = 0;
+    this.progs = {}; this.progAtual = ''; this.progDesde = 0; // só na memória: não grava que programas você usa
+    this.arremessos = []; this.toques = []; this.emburradoAte = 0;
     this.dia = salvo && salvo.dia === diaDe(agora) ? { ...this.diaNovo(agora), ...salvo } : this.diaNovo(agora);
   }
-  diaNovo(agora) { return { dia: diaDe(agora), jogo: 0, estudo: 0, ativo: 0, falas: 0, carinhos: 0, estudou: null, feitos: {}, adiarEstudo: 0 }; }
+  diaNovo(agora) { return { dia: diaDe(agora), jogo: 0, estudo: 0, ativo: 0, falas: 0, carinhos: 0, estudou: null, feitos: {}, adiarEstudo: 0, reacoes: 0 }; }
   aoMudar(f) { this.ouvintes.push(f); }
   avisarMudanca() { for (const f of this.ouvintes) f(this.estado()); }
 
-  frase(tipo, vars = {}) {
-    const lista = (this.falas[this.config.personalidade] || this.falas.fofo)[tipo] || [];
+  frase(tipo, vars = {}, extras = []) {
+    const todas = this.falas[this.config.personalidade] || this.falas.fofo;
+    const lista = [tipo, ...[...momentos(this.relogio), ...extras].map((m) => `${tipo}@${m}`)].flatMap((k) => todas[k] || []);
     if (!lista.length) return '';
+    // não repete nenhuma da metade mais recente
+    const usadas = (this.ultimaFrase[tipo] || []).slice(-Math.floor(lista.length / 2) || lista.length);
     let i = Math.floor(this.aleatorio() * lista.length);
-    if (lista.length > 1 && i === this.ultimaFrase[tipo]) i = (i + 1) % lista.length;
-    this.ultimaFrase[tipo] = i;
+    if (lista.length > 1) for (let n = 0; n < lista.length && usadas.includes(lista[i]); n++) i = (i + 1) % lista.length;
+    this.ultimaFrase[tipo] = [...usadas, lista[i]];
     const v = { nome: this.config.nome || 'você aí', ...vars };
     return lista[i].replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
   }
@@ -48,9 +62,9 @@ class Cerebro {
       && this.dia.falas < this.config.maxFalasPorDia
       && agora - this.ultimaFala >= this.config.intervaloMinimoMin * MIN * 1000;
   }
-  dizer(agora, texto, { humor = 'normal', botoes = [], seg = 14, conta = true, tipo = '' } = {}) {
+  dizer(agora, texto, { humor = 'normal', botoes = [], seg = 14, conta = true, tipo = '', gesto = '' } = {}) {
     if (!texto) return;
-    this.fala = { id: `${agora}-${Math.floor(this.aleatorio() * 1e6)}`, texto, botoes, tipo };
+    this.fala = { id: `${agora}-${Math.floor(this.aleatorio() * 1e6)}`, texto, botoes, tipo, gesto };
     this.falaAte = agora + (botoes.length ? 180 : seg) * 1000;
     this.humorTemp = { humor, ate: this.falaAte };
     if (conta) { this.dia.falas++; this.ultimaFala = agora; }
@@ -64,6 +78,47 @@ class Cerebro {
     else this.dizer(agora, item.texto, { humor, seg: 20, conta: false, tipo: 'aviso' });
   }
 
+  // Reações ao que acontece no PC. Têm limite próprio, são curtas, sem som, e a partida continua sagrada.
+  reagir(agora, tipo, vars, { extras, ...op } = {}) {
+    if (!this.config.reagir || this.emPartida || this.ausente || this.fala || this.dia.reacoes >= this.config.maxReacoesPorDia) return false;
+    const texto = this.frase(tipo, vars, extras); if (!texto) return false;
+    this.dia.reacoes++; this.ultimaDoMundo = agora;
+    this.dizer(agora, texto, { humor: 'feliz', seg: 8, conta: false, tipo: 'reacao', ...op });
+    return true;
+  }
+  sequencia(agora) { // dias seguidos de estudo, terminando ontem
+    const meta = this.config.estudo.metaMin, bons = new Set(this.historico.filter((h) => h.estudou || h.estudoMin >= meta).map((h) => h.dia));
+    const d = new Date(agora - INICIO_DO_DIA * 3600e3); let n = 0;
+    for (;;) { d.setDate(d.getDate() - 1); if (!bons.has(diaDe(d.getTime() + INICIO_DO_DIA * 3600e3))) return n; n++; }
+  }
+  saudar(agora) { // a primeira do dia, com memória de ontem
+    const o = new Date(agora - INICIO_DO_DIA * 3600e3); o.setDate(o.getDate() - 1);
+    const ontem = this.historico.find((h) => h.dia === diaDe(o.getTime() + INICIO_DO_DIA * 3600e3)), n = this.sequencia(agora);
+    this.dia.feitos.oi = 1;
+    if (n >= 2) return this.reagir(agora, 'sequencia', { n }, { gesto: 'danca' });
+    if (ontem?.jogoMin >= 180) return this.reagir(agora, 'ontemJogou', { tempo: duracao(ontem.jogoMin * 60) }, { humor: 'surpreso', gesto: 'acenar' });
+    return this.reagir(agora, 'oi', {}, { gesto: 'acenar' });
+  }
+  qualPrograma(s) {
+    const proc = normal(s.processo), tit = normal(s.titulo), r = this.config.reacoes || [];
+    return r.find((x) => x.processos?.some((p) => normal(p) === proc)) || r.find((x) => x.titulos?.some((t) => t && tit.includes(normal(t))));
+  }
+  mundo(agora, s, seg, voltouDepoisDe) {
+    if (!this.config.reagir || this.ausente) return;
+    if (!this.dia.feitos.oi && !this.emPartida && !this.fala) return this.saudar(agora);
+    if (voltouDepoisDe >= 10 * MIN * 1000) this.reagir(agora, 'voltou', { tempo: duracao(voltouDepoisDe / 1000) }, { gesto: 'espreguicar', extras: voltouDepoisDe >= 3 * 3600e3 ? ['muito'] : [] });
+
+    const r = this.qualPrograma(s), id = r?.id || '';
+    if (id !== this.progAtual) { this.progAtual = id; this.progDesde = agora; }
+    if (!id || agora - this.progDesde < 3000) return; // só passou por ali com o Alt+Tab
+    const p = this.progs[id] ??= { visto: -Infinity, tempo: 0 };
+    if (agora - p.visto > 30 * MIN * 1000) { p.novoAte = agora + 3 * MIN * 1000; p.tempo = 0; p.longo = false; }
+    p.visto = agora; p.tempo += seg;
+    if (agora - this.ultimaDoMundo < MIN * 1000) return;
+    if (agora < p.novoAte) { if (this.reagir(agora, `abrir:${id}`, {}, { gesto: r.gesto })) p.novoAte = 0; }
+    else if (!p.longo && p.tempo >= 60 * MIN && this.reagir(agora, `ficar:${id}`, { tempo: duracao(p.tempo) }, { humor: 'surpreso' })) p.longo = true;
+  }
+
   classificar(s) {
     const proc = normal(s.processo), tit = normal(s.titulo);
     if (this.emPartida || this.config.jogos.some((j) => normal(j) === proc)) return 'jogo';
@@ -73,6 +128,7 @@ class Cerebro {
   }
 
   tick(agora, s, seg) {
+    this.relogio = agora;
     seg = Math.max(0, Math.min(seg, 10)); // PC que dormiu não vira 8h de jogo
     if (this.dia.dia !== diaDe(agora)) { this.aoVirarDia?.(this.dia); this.dia = this.diaNovo(agora); }
     const antes = this.humor(agora);
@@ -83,6 +139,10 @@ class Cerebro {
     const limite = this.atividade === 'estudo' ? 1200 : 300;
     const estavaAusente = this.ausente;
     this.ausente = !this.emPartida && s.ociosoSeg > limite;
+
+    let voltouDepoisDe = 0;
+    if (this.ausente && !estavaAusente) this.ausenteDesde = agora - s.ociosoSeg * 1000;
+    if (!this.ausente && estavaAusente) voltouDepoisDe = agora - this.ausenteDesde;
 
     if (!this.ausente) {
       this.dia.ativo += seg; this.semPausa += seg;
@@ -95,6 +155,7 @@ class Cerebro {
     }
 
     this.regras(agora);
+    this.mundo(agora, s, seg, voltouDepoisDe);
     if (antes !== this.humor(agora) || estavaAusente !== this.ausente) this.avisarMudanca();
   }
 
@@ -117,7 +178,7 @@ class Cerebro {
     if (this.sessaoJogo >= this.proximoAvisoJogo) {
       this.proximoAvisoJogo = this.sessaoJogo + c.repetirAvisoJogoMin * MIN;
       this.semPausa = 0;
-      return this.dizer(agora, this.frase('jogo', { tempo: duracao(this.sessaoJogo) }), { humor: 'bravo', tipo: 'jogo' });
+      return this.dizer(agora, this.frase('jogo', { tempo: duracao(this.sessaoJogo) }, this.sessaoJogo >= 4 * 3600 ? ['muito'] : []), { humor: 'bravo', tipo: 'jogo' });
     }
     if (h >= c.horaDormir && h < INICIO_DO_DIA && !this.dia.feitos.dormir) {
       this.dia.feitos.dormir = 1;
@@ -146,15 +207,31 @@ class Cerebro {
   }
 
   carinho(agora) {
-    this.ultimoCarinho = agora; this.dia.carinhos++;
+    this.relogio = agora; this.ultimoCarinho = agora; this.dia.carinhos++;
+    if (this.emburrado(agora)) {
+      this.emburradoAte = 0; this.arremessos = []; this.toques = [];
+      return this.dizer(agora, this.frase('perdoado'), { humor: 'carinho', seg: 5, conta: false, tipo: 'obrigado' });
+    }
     this.dizer(agora, this.frase('obrigado'), { humor: 'carinho', seg: 5, conta: false, tipo: 'obrigado' });
   }
   // Brincadeira que a pessoa começou. Nunca passa por cima de uma fala importante.
   brincadeira(agora, tipo) {
-    if (this.emPartida || (this.fala && !['brincar', 'obrigado'].includes(this.fala.tipo))) return;
-    this.dizer(agora, this.frase(tipo), { humor: tipo === 'arremesso' ? 'surpreso' : 'feliz', seg: 3.5, conta: false, tipo: 'brincar' });
+    this.relogio = agora;
+    if (tipo === 'arremesso') { // quatro em 10 minutos e ele emburra, até ganhar carinho (ou passar 1 hora)
+      this.arremessos = [...this.arremessos.filter((t) => agora - t < 600e3), agora];
+      if (this.arremessos.length >= 4) { this.emburradoAte = agora + 3600e3; tipo = 'emburrado'; }
+    }
+    if (this.emPartida || (this.fala && !['brincar', 'obrigado', 'reacao'].includes(this.fala.tipo))) return;
+    const humor = { arremesso: 'surpreso', cutucada: 'surpreso', cutucadaDemais: 'bravo', emburrado: 'bravo' }[tipo] || 'feliz';
+    this.dizer(agora, this.frase(tipo), { humor, seg: 3.5, conta: false, tipo: 'brincar' });
   }
+  cutucar(agora, vezes = 1) {
+    this.toques = [...this.toques.filter((t) => agora - t < 12e3), ...Array(Math.max(1, Math.min(vezes || 1, 10))).fill(agora)];
+    this.brincadeira(agora, this.toques.length >= 4 || vezes >= 3 || this.emburrado(agora) ? 'cutucadaDemais' : 'cutucada');
+  }
+  emburrado(agora) { return agora < this.emburradoAte; }
   responder(agora, valor) {
+    this.relogio = agora;
     if (this.fala?.tipo !== 'estudo') return;
     if (valor === 'sim') { this.dia.estudou = true; this.dizer(agora, this.frase('estudouSim'), { humor: 'feliz', seg: 8, conta: false }); }
     else if (valor === 'nao') { this.dia.estudou = false; this.dizer(agora, this.frase('estudouNao'), { humor: 'triste', seg: 8, conta: false }); }
@@ -163,6 +240,7 @@ class Cerebro {
 
   // Eventos da partida de LoL. Só reage com cara e frase curta, sem som.
   partida(agora, ev) {
+    this.relogio = agora;
     if (ev.tipo === 'inicio') this.emPartida = true;
     if (ev.tipo === 'fim') this.emPartida = false;
     const mapa = { inicio: 'foco', morte: 'triste', abate: 'feliz', vitoria: 'feliz', derrota: 'triste' };
@@ -177,14 +255,16 @@ class Cerebro {
     if (this.humorTemp && agora < this.humorTemp.ate && this.fala) return this.humorTemp.humor;
     if (this.ausente) return 'sono';
     if (this.emPartida) return 'foco';
+    if (this.emburrado(agora)) return 'bravo';
     if (agora - this.ultimoCarinho > this.config.carinhoCadaMin * MIN * 1000) return 'carente';
     return 'normal';
   }
   estado(agora = Date.now()) {
     return {
+      emburrado: this.emburrado(agora), animado: this.dia.carinhos >= 5 && !this.emburrado(agora), // 5 carinhos deixam o dia dele mais animado
       humor: this.humor(agora), fala: this.fala, atividade: this.ausente ? 'ausente' : this.atividade,
       hoje: { jogoMin: Math.floor(this.dia.jogo / 60), estudoMin: Math.floor(this.dia.estudo / 60), ativoMin: Math.floor(this.dia.ativo / 60), carinhos: this.dia.carinhos },
-      ajustes: { nome: this.config.nome, personalidade: this.config.personalidade, som: this.config.som, metaMin: this.config.estudo.metaMin, maxFalasPorDia: this.config.maxFalasPorDia },
+      ajustes: { nome: this.config.nome, personalidade: this.config.personalidade, som: this.config.som, reagir: this.config.reagir, metaMin: this.config.estudo.metaMin, maxFalasPorDia: this.config.maxFalasPorDia },
     };
   }
 }

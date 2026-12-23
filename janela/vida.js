@@ -20,10 +20,12 @@ class Vida {
     this.vx = this.vy = 0; this.noAr = false; this.preso = false; this.destino = null; this.trava = 0;
     this.bola = null; this.animAtual = ''; this.agendar();
   }
-  agendar(calmo) { const [a, b] = calmo ? [90, 180] : RITMO[this.energia]; this.espera = a + this.rnd() * (b - a); }
+  agendar(calmo) { const [a, b] = calmo ? [90, 180] : RITMO[this.energia]; this.espera = (a + this.rnd() * (b - a)) * (this.animado && !calmo ? 0.6 : 1); }
   anim(nome, dir = 1) { const k = nome + (nome ? dir : ''); if (k !== this.animAtual) { this.animAtual = k; this.evento('anim', nome, dir); } }
   gesto(nome) { this.destino = null; this.trava = GESTOS[nome]; this.animAtual = ''; this.anim(nome); }
   ir(x, estilo, aoChegar) { this.destino = { x, estilo, aoChegar }; }
+  // Precisa de um quadro novo a cada atualização do monitor? Se não, a página descansa.
+  mexendo(area) { return !!(this.preso || this.noAr || this.trava > 0 || this.destino || this.bola || (this.gravidade && this.y < area.y + area.height - 1)); }
   parar() { if (this.destino) { this.destino = null; this.anim(''); } }
 
   pegar() { this.preso = true; this.noAr = false; this.destino = null; this.trava = 0; this.vx = this.vy = 0; }
