@@ -15,7 +15,12 @@ Ele te olha, conta quanto você jogou e estudou, manda você levantar da cadeira
 
 <img src="docs/roupinhas.png" alt="As roupinhas do Zelo: verão, outono, inverno, primavera, Natal, sexta, sábado, domingo, Ano Novo e sentado com o notebook">
 
+<img src="docs/conversa.gif" width="560" alt="A pessoa escreve no balão, o Zelo abre o notebook e digita a resposta; depois vai até um editor aberto no código dele e dá palpite">
+
 ## Começar (Windows)
+**Jeito fácil:** baixe o `Zelo-Instalador` na [página de versões](https://github.com/rafaelsavite/zelo/releases/latest) e abra. Não precisa de Node. O instalador ainda não tem assinatura digital, então o Windows pode mostrar "O Windows protegeu o computador". Se você confia no projeto, clique em **Mais informações > Executar assim mesmo**; se preferir, rode pelo código.
+
+**Pelo código**, para mexer nele:
 1. Instale o [Node.js](https://nodejs.org) 22.12 ou mais novo.
 2. Baixe este projeto em **Code > Download ZIP** e extraia (ou use `git clone https://github.com/rafaelsavite/zelo.git`).
 3. Abra o `Iniciar Zelo.bat`. Na primeira vez ele baixa a janela transparente (Electron); depois abre direto. O robô nasce no segundo monitor, se você tiver um.
@@ -69,7 +74,7 @@ Ele lê o nome do programa em foco, o título e a posição da janela, o tempo s
 ## Gerar o instalador
 Rode `npm install` antes. `npm run instalador` cria `instalador/Zelo-Instalador-<versão>.exe`. `npm run icone` redesenha o ícone a partir do robô. O instalador não tem assinatura digital, então o Windows pode avisar "editor desconhecido". Na primeira vez, ele pergunta se deve **iniciar com o Windows**; dá para mudar no menu. Desinstalar não apaga `%APPDATA%\Zelo`.
 
-## Limites da versão 0.9
+## Limites da versão 0.10
 Só Windows tem sensor de janela. Não conversa por voz. As falas espontâneas são prontas, em `falas/`; só a conversa usa IA.
 
 ## Contribuir
