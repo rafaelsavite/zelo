@@ -321,14 +321,15 @@
         // Segurar, arrastar e soltar, igual para o robô e para a bola.
         function agarrar(el, quem) {
           el.addEventListener('pointerdown', (e) => {
-            if (e.button || pega) return;
+            if (e.button) return;
+            solta(e); // sobrou um arraste sem fim? encerra e começa outro
             el.setPointerCapture(e.pointerId);
             el.style.cursor = 'grabbing';
             rastro = [];
             anotar(e);
             const o = quem === 'bola' ? vida.bola : vida;
             if (!o) return;
-            pega = { quem, dx: e.clientX - o.x, dy: e.clientY - o.y, x0: e.clientX, y0: e.clientY, mexeu: false };
+            pega = { el, quem, dx: e.clientX - o.x, dy: e.clientY - o.y, x0: e.clientX, y0: e.clientY, mexeu: false };
             if (quem === 'bola') {
               vida.pegarBola();
               pega.mexeu = true;
@@ -336,37 +337,40 @@
             acordar();
             zelo.arrastar(true);
           });
-          el.addEventListener('pointermove', (e) => {
-            if (pega?.quem !== quem) return;
-            anotar(e);
-            if (!pega.mexeu && Math.hypot(e.clientX - pega.x0, e.clientY - pega.y0) > 6) {
-              pega.mexeu = true;
-              toques = 0;
-              clearTimeout(tToque);
-              vida.pegar();
-              vida.anim('pendurado');
-            }
-            const o = quem === 'bola' ? vida.bola : vida;
-            if (pega.mexeu && o) {
-              o.x = e.clientX - pega.dx;
-              o.y = e.clientY - pega.dy;
-            }
-          });
-          const solta = (e) => {
-            if (pega?.quem !== quem) return;
-            const m = pega.mexeu;
-            pega = null;
-            el.style.cursor = 'grab';
-            zelo.arrastar(false);
-            if (quem === 'bola') vida.soltarBola(...impulso(e.timeStamp));
-            else if (m) {
-              vida.soltar(...impulso(e.timeStamp));
-              guardar();
-            } else if (e.type === 'pointerup') tocar();
-          };
-          el.addEventListener('pointerup', solta);
-          el.addEventListener('pointercancel', solta);
         }
+        // Na página inteira, não no robô: ao trocar de monitor a janela muda de lugar e o Windows
+        // tira a captura do mouse no meio do arraste. Preso ao robô, o "soltou" se perdia e ele travava.
+        addEventListener('pointermove', (e) => {
+          if (!pega) return;
+          if (!(e.buttons & 1)) return solta(e); // soltou onde a página não viu
+          anotar(e);
+          if (!pega.mexeu && Math.hypot(e.clientX - pega.x0, e.clientY - pega.y0) > 6) {
+            pega.mexeu = true;
+            toques = 0;
+            clearTimeout(tToque);
+            vida.pegar();
+            vida.anim('pendurado');
+          }
+          const o = pega.quem === 'bola' ? vida.bola : vida;
+          if (pega.mexeu && o) {
+            o.x = e.clientX - pega.dx;
+            o.y = e.clientY - pega.dy;
+          }
+        });
+        function solta(e) {
+          if (!pega) return;
+          const { el, quem, mexeu } = pega;
+          pega = null;
+          el.style.cursor = 'grab';
+          zelo.arrastar(false);
+          if (quem === 'bola') vida.soltarBola(...impulso(e.timeStamp));
+          else if (mexeu) {
+            vida.soltar(...impulso(e.timeStamp));
+            guardar();
+          } else if (e.type === 'pointerup') tocar();
+        }
+        addEventListener('pointerup', solta);
+        addEventListener('pointercancel', solta);
         const corpo = $('robo').querySelector('.z-tudo');
         agarrar(corpo, 'robo');
         agarrar(bola, 'bola');
