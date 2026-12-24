@@ -1,5 +1,5 @@
 # Zelo - sensor do Windows. Le APENAS: nome do programa em foco, titulo da
-# janela, tempo sem mexer no mouse/teclado e posicao do cursor.
+# janela, onde ela esta na tela, tempo sem mexer no mouse/teclado e posicao do cursor.
 # Nao le teclas, nao tira print, nao toca na memoria de nenhum programa.
 param([int]$PaiPid = 0, [switch]$SemCursor) # SemCursor: a janela do Electron ja sabe onde esta o mouse
 $ErrorActionPreference = 'SilentlyContinue'
@@ -17,6 +17,9 @@ public static class Zelo {
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
   [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref LII i);
   [DllImport("user32.dll")] public static extern bool GetCursorPos(out PT p);
+  [StructLayout(LayoutKind.Sequential)] struct RC { public int L; public int T; public int R; public int B; }
+  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RC r);
+  public static int[] Lugar() { RC r; GetWindowRect(GetForegroundWindow(), out r); return new int[] { r.L, r.T, r.R - r.L, r.B - r.T }; }
   public static uint Pid() { uint p; GetWindowThreadProcessId(GetForegroundWindow(), out p); return p; }
   public static string Titulo() { var s = new StringBuilder(512); GetWindowText(GetForegroundWindow(), s, 512); return s.ToString(); }
   public static int Ocioso() {
@@ -39,7 +42,7 @@ while ($true) {
   if ($SemCursor -or $n % 13 -eq 0) {
     if ($PaiPid -and -not (Get-Process -Id $PaiPid)) { exit }
     $proc = (Get-Process -Id ([Zelo]::Pid())).ProcessName
-    [Console]::WriteLine((@{ tipo = 'janela'; processo = [string]$proc; titulo = [Zelo]::Titulo(); ociosoSeg = [Zelo]::Ocioso() } | ConvertTo-Json -Compress))
+    [Console]::WriteLine((@{ tipo = 'janela'; processo = [string]$proc; titulo = [Zelo]::Titulo(); lugar = [Zelo]::Lugar(); ociosoSeg = [Zelo]::Ocioso() } | ConvertTo-Json -Compress))
   }
   $n++
   Start-Sleep -Milliseconds $(if ($SemCursor) { 2000 } else { 150 })

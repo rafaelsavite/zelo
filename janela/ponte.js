@@ -10,6 +10,8 @@ contextBridge.exposeInMainWorld('zelo', {
   tocavel: (v) => ipc.send('tocavel', !!v),
   arrastar: (v) => ipc.send('arrastar', !!v),
   fps: (n) => ipc.send('fps', +n),
+  visitar: () => ipc.send('visitar'),
+  papo: (v) => ipc.send('papo', !!v),
   menu: () => ipc.send('menu'),
   aoCursor: ouvir('cursor'),
   aoDeslocar: ouvir('deslocar'),

@@ -2,12 +2,25 @@
 // Janela transparente que cobre o monitor onde o Zelo está. Ela não se move:
 // quem anda é o robô dentro dela (web/solto.html), no ritmo do monitor.
 // O clique atravessa tudo que não for o robô, a bola ou o balão.
-const { app, BrowserWindow, Menu, Tray, dialog, ipcMain, screen, session, shell, systemPreferences } = require('electron');
+const {
+  app,
+  BrowserWindow,
+  Menu,
+  Tray,
+  clipboard,
+  dialog,
+  ipcMain,
+  screen,
+  session,
+  shell,
+  systemPreferences,
+} = require('electron');
 const fs = require('fs'),
   path = require('path'),
   net = require('net');
 
 const { OPCOES: ROUPAS } = require('../web/calendario');
+const PERGUNTA = require('./pergunta');
 const { DADOS, CONFIG, trazerDaVersaoAntiga } = require('../src/pastas');
 
 app.setAppUserModelId('br.zelo.robo'); // o mesmo appId do instalador: junta janela, atalho e ícone na barra
@@ -43,6 +56,7 @@ let jan,
   tela,
   temBola = false,
   arrastando = false,
+  conversando = false,
   fps = 0;
 // Espaço útil do monitor, sem a barra de tarefas.
 const areaDa = (d) => {
@@ -71,6 +85,30 @@ function irPara(d) {
   jan.setBounds(para);
   jan.webContents.send('deslocar', de.x - para.x, de.y - para.y);
 }
+// Visita: vai até a janela em que a pessoa está, mesmo em outro monitor, e depois volta para o lugar dele.
+let casa = null,
+  tCasa;
+function visitar() {
+  const l = zelo.janelaEmFoco();
+  if (casa || arrastando || !Array.isArray(l) || !(l[2] > 200 && l[3] > 200)) return;
+  const d = screen.getDisplayMatching({ x: l[0], y: l[1], width: l[2], height: l[3] });
+  casa = { tela: tela.id, px: corpo.px };
+  const mudou = d.id !== tela.id;
+  if (mudou) irPara(d);
+  jan.webContents.send('comando', 'visita', l[0] + l[2] * 0.7 - areaDa(d).x, mudou);
+  clearTimeout(tCasa);
+  tCasa = setTimeout(voltarParaCasa, 25e3);
+}
+function voltarParaCasa() {
+  if (!casa || jan.isDestroyed()) return;
+  if (conversando) return void (tCasa = setTimeout(voltarParaCasa, 10e3));
+  const d = screen.getAllDisplays().find((x) => x.id === casa.tela),
+    mudou = d && d.id !== tela.id,
+    x = casa.px - areaDa(d || tela).x;
+  casa = null;
+  if (mudou) irPara(d);
+  jan.webContents.send('comando', 'visita', x, mudou);
+}
 const partes = () => ({ tam: corpo.tam, energia: corpo.energia, gravidade: corpo.gravidade, roupa: corpo.roupa });
 // Muda uma opção do corpo, salva e avisa a página.
 const mudar = (o) => {
@@ -92,6 +130,7 @@ function menu() {
       enabled: false,
     },
     { type: 'separator' },
+    { label: 'Conversar', click: () => jan.webContents.send('comando', 'papo') },
     {
       label: temBola ? 'Guardar a bola' : 'Jogar bola',
       click: () => jan.webContents.send('comando', temBola ? 'guardar' : 'bola'),
@@ -157,14 +196,14 @@ function menu() {
     },
     { label: 'Voltar para o canto', click: () => jan.webContents.send('comando', 'canto') },
     { label: 'Ajustes', click: abrirAjustes },
-    // só no Zelo instalado: rodando pelo código, o Windows abriria um Electron vazio
-    ...(app.isPackaged && process.platform === 'win32'
+    { label: 'Conectar ao Claude', click: abrirConexao },
+    ...(process.platform === 'win32'
       ? [
           {
             label: 'Iniciar com o Windows',
             type: 'checkbox',
-            checked: app.getLoginItemSettings().executableWillLaunchAtLogin,
-            click: (i) => app.setLoginItemSettings({ openAtLogin: i.checked, name: 'Zelo' }),
+            checked: iniciaComWindows(),
+            click: (i) => iniciarComWindows(i.checked),
           },
         ]
       : []),
@@ -172,6 +211,29 @@ function menu() {
     { type: 'separator' },
     { label: 'Fechar o Zelo', click: () => app.quit() },
   ]);
+}
+// Rodando pelo código, o programa é o Electron e a pasta do Zelo vai como argumento. O Electron já põe as aspas.
+const INICIO = { path: process.execPath, args: app.isPackaged ? [] : [app.getAppPath()] };
+// openAtLogin procura pelo appId, e nós gravamos com o nome "Zelo": por isso a busca na lista.
+const iniciaComWindows = () => app.getLoginItemSettings(INICIO).launchItems.some((i) => i.name === 'Zelo' && i.enabled);
+const iniciarComWindows = (sim) => app.setLoginItemSettings({ ...INICIO, openAtLogin: sim, name: 'Zelo' });
+// Pergunta uma vez só. Ligar junto com o PC é decisão da pessoa, não do robô.
+async function perguntarInicio() {
+  if (process.platform !== 'win32' || process.env.ZELO_DADOS || corpo.perguntouInicio) return;
+  corpo.perguntouInicio = true;
+  guardar();
+  if (iniciaComWindows()) return;
+  const { response } = await dialog.showMessageBox({
+    title: 'Zelo',
+    icon: ICONE,
+    message: 'Quer que eu acorde junto com o Windows?',
+    detail: 'Dá para mudar depois: botão direito em mim > Iniciar com o Windows.',
+    buttons: ['Sim', 'Agora não'],
+    defaultId: 0,
+    cancelId: 1,
+    noLink: true,
+  });
+  if (response === 0) iniciarComWindows(true);
 }
 function abrirAjustes() {
   if (ajustes) return ajustes.focus();
@@ -194,6 +256,33 @@ const abrirPagina = () => {
   temBola = arrastando = false;
   jan.loadURL(`http://127.0.0.1:${zelo.PORTA}/solto?visual=${corpo.visual === 'classico' ? 'classico' : 'dev'}`);
 };
+// O próprio Zelo.exe faz o papel do Node: quem instalou o Zelo não precisa ter o Node no PC.
+const comandoClaude = () =>
+  `claude mcp add --scope user zelo --env ELECTRON_RUN_AS_NODE=1 -- "${process.execPath}" "${path.join(app.getAppPath(), 'src', 'mcp.js')}"`;
+let conexaoAberta = false;
+// Só mostra e copia o comando. Quem mexe na configuração do Claude é a pessoa.
+async function abrirConexao() {
+  if (conexaoAberta) return;
+  conexaoAberta = true;
+  const pasta = path.join(DADOS, 'memoria');
+  const { response } = await dialog.showMessageBox({
+    title: 'Conectar ao Claude',
+    icon: ICONE,
+    message: 'O Zelo vira a memória do seu Claude Code',
+    buttons: ['Copiar comando', 'Copiar pergunta para outra IA', 'Ver lembranças', 'Fechar'],
+    defaultId: 0,
+    cancelId: 3,
+    noLink: true,
+    detail: `1. Copie o comando e cole no PowerShell.\n2. Abra uma conversa nova no Claude Code e diga: "lembra que...".\n\nJá usa ChatGPT ou outra IA? Copie a pergunta, cole lá, revise a resposta e cole no Claude Code pedindo para guardar no Zelo.\n\nAs lembranças ficam neste PC. Quando o Claude consulta uma, ela entra na conversa e vai para a Anthropic, como tudo o que você escreve para ele. Não guarde senhas.\n\nPara desligar: claude mcp remove --scope user zelo`,
+  });
+  conexaoAberta = false;
+  if (response === 0) clipboard.writeText(comandoClaude());
+  if (response === 1) clipboard.writeText(PERGUNTA);
+  if (response === 2) {
+    fs.mkdirSync(pasta, { recursive: true });
+    shell.openPath(pasta);
+  }
+}
 let sobreAberto = false;
 async function abrirSobre() {
   if (sobreAberto) return;
@@ -279,7 +368,7 @@ app.whenReady().then(async () => {
   ipcMain.on(
     'lugar',
     de((x, y) => {
-      if (!Number.isFinite(x + y)) return;
+      if (!Number.isFinite(x + y) || casa) return; // visita não muda o lugar dele
       const a = areaDa(tela);
       corpo.px = Math.round(a.x + x);
       corpo.py = Math.round(a.y + y);
@@ -306,10 +395,24 @@ app.whenReady().then(async () => {
     'tocavel',
     de((v) => jan.setIgnoreMouseEvents(!v)),
   );
+  // A janela só aceita teclado durante a conversa. Fora dela, clicar no robô nunca tira o foco do jogo.
+  ipcMain.on('visitar', de(visitar));
+  ipcMain.on(
+    'papo',
+    de((v) => {
+      conversando = !!v;
+      if (!v) jan.blur(); // antes de travar o foco: assim o teclado volta para o programa de antes
+      jan.setFocusable(conversando);
+      jan.setSkipTaskbar(true); // mudar o foco faria a janela aparecer na barra de tarefas
+      jan.setAlwaysOnTop(corpo.naFrente, 'floating');
+      if (v) jan.focus();
+    }),
+  );
   ipcMain.on(
     'arrastar',
     de((v) => {
       arrastando = v;
+      if (v) casa = null; // você o pegou: fica onde você soltar
     }),
   );
   ipcMain.on(
@@ -350,6 +453,7 @@ app.whenReady().then(async () => {
     }
   }, 33);
 
+  setTimeout(perguntarInicio, 6000);
   bandeja = new Tray(ICONE);
   bandeja.setToolTip('Zelo');
   bandeja.on('click', () => bandeja.popUpContextMenu(menu()));

@@ -80,6 +80,26 @@
   "estudo@fds": ["Fim de semana também conta. Estudou alguma coisinha?"],
   "pausa@noite": ["{tempo} aí. Vai pegar uma água antes que vire planta."],
   "cutucada": ["Que foi?", "Cutucar é de graça, né?", "Oi. Não sou botão.", "Ei! Tava pensando.", "Fala, {nome}."],
+  "obra": [
+    "Hmmmm... eu conheço esse código. Você tá mexendo em mim, né?",
+    "Olha... não sei se isso é uma boa ideia, hein.",
+    "Pode mexer. Mas faz commit antes, que eu te conheço.",
+    "Vim supervisionar. Finge que eu não tô aqui.",
+    "Essa pasta tem meu nome. Cadê o meu advogado?"
+  ],
+  "obra:cerebro": [
+    "Isso aí é o meu cérebro. Mexe com respeito.",
+    "Neurocirurgia sem anestesia? Roda os testes depois, pelo menos.",
+    "Opinião? Tava funcionando. Só dizendo."
+  ],
+  "obra:cara": ["Vai mexer na minha cara? Em time que tá ganhando...", "Se eu sair daqui feio, a culpa é sua."],
+  "obra:pernas": ["Minhas pernas! Se eu começar a andar torto, foi você.", "Já que tá aí, me ensina a voar."],
+  "obra:boca": ["Colocando palavras na minha boca? Literalmente?", "Capricha na piada, que quem passa vergonha sou eu."],
+  "obra:memoria": [
+    "Se apagar minha memória, eu esqueço os seus podres. Pensando bem...",
+    "Cuidado aí. Metade do que você sabe tá guardado comigo."
+  ],
+  "guardou": ["Anotado. Alguém aqui precisa ter memória.", "Guardei. De nada.", "Tá salvo. Você ia esquecer mesmo."],
   "cutucadaDemais": [
     "PARA. Eu não sou elevador.",
     "Mais uma e eu cutuco de volta.",

@@ -159,6 +159,9 @@
   :not(.dev)[data-cabeca=natal] .z-antena,:not(.dev)[data-cabeca=festa] .z-antena{display:none}
   .dev .z-antena{transform-origin:200px 50px}.dev .z-bochechas{opacity:1}.dev[data-h=bravo] .z-bochechas,.dev[data-h=foco] .z-bochechas{opacity:0}
   .z-note{display:none}[data-pose=notebook]:not([data-a]) .z-note{display:block}[data-pose=notebook]:not([data-a]) .z-pernas{display:none}
+  /* em degraus de propósito: são 8 desenhos por segundo, e não a taxa do monitor */
+  @keyframes z-tecla{from{transform:none}to{transform:translateY(7px) rotate(calc(var(--b)*-7deg))}}
+  [data-digita]:not([data-a]) .z-braco-e{animation:z-tecla .25s steps(2,jump-none) infinite}[data-digita]:not([data-a]) .z-braco-d{animation:z-tecla .25s steps(2,jump-none) -.125s infinite}
   .z-perna-e,.z-perna-d{transform-origin:50% 0}.z-braco-e{transform-origin:85% 5%}.z-braco-d{transform-origin:15% 5%}
   @keyframes z-passo{0%,100%{transform:none}25%{transform:translateY(-16px) rotate(10deg)}50%{transform:none}}
   @keyframes z-ginga{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
@@ -170,8 +173,15 @@
   @keyframes z-zonzo{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
   @keyframes z-chute{40%{transform:rotate(calc(-55deg*var(--d,1))) translateY(-10px)}}
   @keyframes z-bate{0%,100%{transform:rotate(calc(var(--b)*50deg))}50%{transform:rotate(calc(var(--b)*98deg))}}
+  @keyframes z-corre{0%,100%{transform:rotate(calc(9deg*var(--d,1)))}50%{transform:translateY(-6px) rotate(calc(5deg*var(--d,1)))}}
+  @keyframes z-pousa{0%{transform:scale(1.14,.8)}55%{transform:scale(.96,1.05)}100%{transform:none}}
+  @keyframes z-susto{0%,100%{transform:none}25%{transform:translateY(-30px) scale(.92,1.1)}60%{transform:scale(1.06,.93)}}
+  [data-a=pousar] .z-tudo{animation:z-pousa .35s ease-out 1}[data-a=susto] .z-tudo{animation:z-susto .55s ease-out 1}
+  [data-a=susto] .z-oe,[data-a=susto] .z-od{transform:scale(1.18)!important}
+  @keyframes z-senta{to{transform:translateY(24px)}}[data-a=sentar] .z-tudo{animation:z-senta .3s ease-out both}[data-a=sentar] .z-perna-e,[data-a=sentar] .z-perna-d{transform:scaleY(.4)}
+  [data-a=bocejar] .z-tudo{animation:z-estica 1.7s ease-in-out 1}[data-a=bocejar] .z-abertos,[data-a=bocejar] .z-arcos{display:none}[data-a=bocejar] .z-fechados{display:block}
   .z-braco-e{--b:1}.z-braco-d{--b:-1}
-  [data-a=andar] .z-tudo{animation:z-ginga .7s ease-in-out infinite}[data-a=correr] .z-tudo{animation:z-ginga .32s ease-in-out infinite}
+  [data-a=andar] .z-tudo{animation:z-ginga .7s ease-in-out infinite}[data-a=correr] .z-tudo{animation:z-corre .32s ease-in-out infinite}
   [data-a=andar] .z-perna-e{animation:z-passo .7s linear infinite}[data-a=andar] .z-perna-d{animation:z-passo .7s linear .35s infinite}
   [data-a=correr] .z-perna-e{animation:z-passo .32s linear infinite}[data-a=correr] .z-perna-d{animation:z-passo .32s linear .16s infinite}
   [data-a=rolar] .z-tudo{transform-origin:50% 56%;animation:z-gira 1.4s linear infinite}
@@ -237,6 +247,10 @@
           const q = Math.random();
           this.ax = q < 0.5 ? 0 : (Math.random() * 2 - 1) * 0.8;
           this.ay = q < 0.5 ? 0 : (Math.random() * 2 - 1) * 0.5;
+        }
+        if (this.digitando) {
+          this.ax = 0;
+          this.ay = 0.9; // olhos no notebook
         }
         if (this.rumo) {
           this.ax = this.rumo * 0.9;
@@ -434,6 +448,12 @@
         this.loop = setInterval(() => this.subir('♥', this.cores.coracao), 550);
       }
     }
+    // Digitando no notebook, enquanto pensa e responde na conversa.
+    digitar(sim) {
+      this.digitando = sim;
+      this.ultimoOlhar = 0;
+      this.el.toggleAttribute('data-digita', sim);
+    }
     // Movimento do corpo, por cima do humor. '' = parado. ms = volta sozinho.
     anim(nome, dir = 1, ms = 0) {
       clearTimeout(this.fimAnim);
@@ -444,7 +464,9 @@
       if (nome) this.el.dataset.a = nome;
       this.$('.z-boca').setAttribute(
         'd',
-        nome === 'espreguicar' && this.roupa?.corpo === 'pijama' ? BOCA.surpreso : BOCA[this.h],
+        ['bocejar', 'susto'].includes(nome) || (nome === 'espreguicar' && this.roupa?.corpo === 'pijama')
+          ? BOCA.surpreso
+          : BOCA[this.h],
       ); // bocejo de domingo
       this.rumo = ['andar', 'correr', 'chutar'].includes(nome) ? dir : 0;
       if (ms) this.fimAnim = setTimeout(() => this.anim(''), ms);

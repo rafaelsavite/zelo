@@ -51,6 +51,21 @@
   "pausa@noite": ["{tempo} aí! Descansa um pouquinho os olhos, tá?"],
   "cutucada": ["Hihi, faz cócegas!", "Oi! Me chamou?", "Oii, {nome}!", "Achou meu botãozinho!"],
   "cutucadaDemais": ["Ai, ai, ai! Devagar comigo!", "Hihihi, para, para, tô sem ar!", "Assim eu fico tontinho!"],
+  "obra": [
+    "Hmmm... eu conheço esse código. Sou eu?",
+    "Ei, essa pasta tem meu nome! Tá mexendo em mim?",
+    "Ai, cirurgia! Com cuidado, tá?",
+    "Oi! Vim ver o que você tá mudando em mim."
+  ],
+  "obra:cerebro": [
+    "Isso aí é o meu cérebro! Será que é uma boa ideia?",
+    "Se eu esquecer seu nome depois disso, já sabe por quê."
+  ],
+  "obra:cara": ["Vai mudar minha carinha? Eu gosto dela assim...", "Me deixa bonito, por favor!"],
+  "obra:pernas": ["Ei, isso mexe com o meu andar! Não me faz tropeçar.", "Dá pra me fazer correr mais rápido?"],
+  "obra:boca": ["Tá me ensinando palavras novas? Que chique!", "Põe uma frase bem carinhosa aí!"],
+  "obra:memoria": ["Cuidado aí, minhas lembranças moram nesse arquivo!", "Não apaga nada da gente, tá?"],
+  "guardou": ["Guardei com carinho!", "Prontinho, não vou esquecer!", "Mais uma lembrança nossa!"],
   "emburrado": ["Agora fiquei tristinho... me dá um carinho?", "Chega de voar, por favor... Quero colo."],
   "perdoado": ["Tudo bem, eu te perdoo! Abraço?", "Pronto, passou! Amigos de novo!"],
   "oi": ["Oi, {nome}! Que bom te ver!", "Você chegou! Tava com saudade!", "Oba, você tá aqui!"],

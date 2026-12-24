@@ -76,6 +76,11 @@ class Cerebro {
     this.relogio = agora;
     this.ausenteDesde = 0;
     this.ultimoOi = 0;
+    this.ultimaLembranca = -Infinity;
+    this.papoAte = 0;
+    this.obra = null; // alguém mexeu no código dele: { parte, em }
+    this.ultimaObra = this.ultimaVisita = -Infinity;
+    this.mimDesde = 0;
     this.ultimaDoMundo = 0;
     this.progs = {};
     this.progAtual = '';
@@ -134,15 +139,20 @@ class Cerebro {
       !this.emPartida &&
       !this.ausente &&
       !this.fala &&
+      !this.papeando(agora) &&
       this.dia.falas < this.config.maxFalasPorDia &&
       agora - this.ultimaFala >= this.config.intervaloMinimoMin * MIN * 1000
     );
   }
   // Põe uma fala no balão. conta = gasta o limite diário; seg = quanto tempo fica; botoes = espera resposta.
-  dizer(agora, texto, { humor = 'normal', botoes = [], seg = 14, conta = true, tipo = '', gesto = '' } = {}) {
+  dizer(
+    agora,
+    texto,
+    { humor = 'normal', botoes = [], seg = 14, conta = true, tipo = '', gesto = '', conversar = false, visita = false } = {},
+  ) {
     if (!texto) return;
     this.relogio = agora;
-    this.fala = { id: `${agora}-${Math.floor(this.aleatorio() * 1e6)}`, texto, botoes, tipo, gesto };
+    this.fala = { id: `${agora}-${Math.floor(this.aleatorio() * 1e6)}`, texto, botoes, tipo, gesto, conversar, visita };
     this.falaAte = agora + (botoes.length ? 180 : seg) * 1000;
     this.humorTemp = { humor, ate: this.falaAte };
     if (conta) {
@@ -155,14 +165,21 @@ class Cerebro {
   // Avisos pedidos por alguém (lembrete, Claude, script): não gastam o limite diário.
   avisar(agora, texto, humor = 'surpreso') {
     const item = { texto: String(texto).slice(0, 240), humor };
-    if (this.emPartida || this.ausente || this.fala) {
+    if (this.emPartida || this.ausente || this.fala || this.papeando(agora)) {
       if (this.fila.length < 10) this.fila.push(item);
     } else this.dizer(agora, item.texto, { humor, seg: 20, conta: false, tipo: 'aviso' });
   }
 
   // Reações ao que acontece no PC. Têm limite próprio, são curtas, sem som, e a partida continua sagrada.
   reagir(agora, tipo, vars, { extras, ...op } = {}) {
-    if (!this.config.reagir || this.emPartida || this.ausente || this.fala || this.dia.reacoes >= this.config.maxReacoesPorDia)
+    if (
+      !this.config.reagir ||
+      this.emPartida ||
+      this.ausente ||
+      this.fala ||
+      this.papeando(agora) ||
+      this.dia.reacoes >= this.config.maxReacoesPorDia
+    )
       return false;
     const texto = this.frase(tipo, vars, extras);
     if (!texto) return false;
@@ -170,6 +187,12 @@ class Cerebro {
     this.ultimaDoMundo = agora;
     this.dizer(agora, texto, { humor: 'feliz', seg: 8, conta: false, tipo: 'reacao', ...op });
     return true;
+  }
+  // O Claude guardou algo na memória dele. Comemora no máximo a cada 10 minutos: numa conversa longa são várias seguidas.
+  lembrou(agora) {
+    this.relogio = agora;
+    if (agora - this.ultimaLembranca < 10 * MIN * 1000 || this.dormindo(agora)) return;
+    if (this.reagir(agora, 'guardou', {}, { gesto: 'pular', seg: 5 })) this.ultimaLembranca = agora;
   }
   sequencia(agora) {
     // dias seguidos de estudo, terminando ontem
@@ -234,7 +257,7 @@ class Cerebro {
       acordou = this.eraNoite && !noite;
     this.eraNoite = noite;
     if (!r?.ativo) return void (this.refeicao = null);
-    if (this.emPartida || this.ausente || this.fala) return;
+    if (this.emPartida || this.ausente || this.fala || this.papeando(agora)) return;
     const falar = (texto, op) => {
       this.ultimaDoMundo = agora;
       this.dizer(agora, texto, { seg: 8, conta: false, tipo: 'rotina', ...op });
@@ -262,6 +285,31 @@ class Cerebro {
     this.dormia = false;
     return true;
   }
+  // Mudaram um arquivo do próprio Zelo. parte: cerebro, cara, pernas, boca, memoria ou '' (o resto).
+  mexeram(agora, parte = '') {
+    this.obra = { parte, em: agora };
+  }
+  // Ele percebe que estão mexendo nele: vai até a janela e dá palpite. Sem IA, e no máximo a cada 15 minutos.
+  palpitar(agora, s) {
+    const editor = /antigravity|^code|cursor|windsurf|^zed|sublime|devenv|idea|webstorm|notepad\+\+/.test(normal(s.processo)),
+      emMim = editor && /(^|[^a-z0-9])zelo([^a-z0-9]|$)/.test(normal(s.titulo));
+    if (!emMim) this.mimDesde = 0;
+    else this.mimDesde ||= agora;
+    if (agora - this.ultimaDoMundo < MIN * 1000) return false;
+    const op = { humor: 'surpreso', seg: 11, visita: true };
+    if (emMim && agora - this.mimDesde >= 3000 && agora - this.ultimaVisita > 60 * MIN * 1000) {
+      if (!this.reagir(agora, 'obra', {}, op)) return false;
+      this.ultimaVisita = this.ultimaObra = agora;
+      this.obra = null;
+      return true;
+    }
+    if (!this.obra || agora - this.obra.em > 5 * MIN * 1000 || agora - this.ultimaObra < 15 * MIN * 1000) return false;
+    const { parte } = this.obra;
+    this.obra = null;
+    if (!this.reagir(agora, parte ? `obra:${parte}` : 'obra', {}, { ...op, visita: emMim })) return false;
+    this.ultimaObra = agora;
+    return true;
+  }
   // Qual item de config.reacoes corresponde ao programa em foco. O processo vale mais que o título.
   qualPrograma(s) {
     const proc = normal(s.processo),
@@ -274,7 +322,7 @@ class Cerebro {
   }
   // O que acontece no PC: datas de festa, primeiro oi do dia, volta de uma ausência e programas abertos.
   mundo(agora, s, seg, voltouDepoisDe) {
-    if (!this.config.reagir || this.ausente || this.dormindo(agora)) return;
+    if (!this.config.reagir || this.ausente || this.dormindo(agora) || this.papeando(agora)) return;
     if (this.festa(agora)) return;
     if (!this.dia.feitos.oi && !this.emPartida && !this.fala && agora - this.ultimaDoMundo >= MIN * 1000)
       return this.saudar(agora);
@@ -286,6 +334,7 @@ class Cerebro {
         { gesto: 'espreguicar', extras: voltouDepoisDe >= 3 * 3600e3 ? ['muito'] : [] },
       );
 
+    if (this.palpitar(agora, s)) return;
     const r = this.qualPrograma(s),
       id = r?.id || '';
     if (id !== this.progAtual) {
@@ -389,6 +438,7 @@ class Cerebro {
         this.avisar(agora, l.texto);
       }
     }
+    if (this.papeando(agora)) return;
     if (this.fila.length && !this.emPartida && !this.ausente && !this.fala) {
       const i = this.fila.shift();
       return this.dizer(agora, i.texto, { humor: i.humor, seg: 20, conta: false, tipo: 'aviso' });
@@ -473,7 +523,9 @@ class Cerebro {
     const humor =
       { acordado: 'surpreso', arremesso: 'surpreso', cutucada: 'surpreso', cutucadaDemais: 'bravo', emburrado: 'bravo' }[tipo] ||
       'feliz';
-    this.dizer(agora, this.frase(tipo), { humor, seg: 3.5, conta: false, tipo: 'brincar' });
+    // cutucou: aproveita e oferece conversa, por mais tempo, para dar para clicar
+    const conversar = tipo === 'cutucada';
+    this.dizer(agora, this.frase(tipo), { humor, seg: conversar ? 7 : 3.5, conta: false, tipo: 'brincar', conversar });
   }
   // Cliques nele. Quatro em 12 segundos, ou três de uma vez, já é demais.
   cutucar(agora, vezes = 1) {
@@ -495,6 +547,20 @@ class Cerebro {
   // Está de mal? Passa com carinho ou depois de 1 hora.
   emburrado(agora) {
     return agora < this.emburradoAte;
+  }
+  // A pessoa abriu (ou fechou) a conversa no balão. Enquanto isso ele não puxa outro assunto e os avisos esperam.
+  // O prazo é para um "fechou" que se perca não o deixar mudo para sempre; cada mensagem renova.
+  papear(agora, aberto) {
+    this.relogio = agora;
+    this.papoAte = aberto ? agora + 5 * MIN * 1000 : 0;
+    if (aberto) {
+      this.acordar(agora);
+      this.fala = null;
+    }
+    this.avisarMudanca();
+  }
+  papeando(agora) {
+    return agora < this.papoAte;
   }
   // Resposta aos botões do "já estudou hoje?".
   responder(agora, valor) {

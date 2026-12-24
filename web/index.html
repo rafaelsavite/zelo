@@ -296,7 +296,12 @@
               return x;
             }),
           );
-          if (e.ajustes.som && !primeiro && !['partida', 'obrigado', 'brincar', 'reacao', 'rotina'].includes(e.fala.tipo)) bip();
+          if (
+            e.ajustes.som &&
+            !primeiro &&
+            !['partida', 'obrigado', 'brincar', 'reacao', 'rotina', 'conversa'].includes(e.fala.tipo)
+          )
+            bip();
         }
         const es = new EventSource('/api/eventos');
         es.addEventListener('estado', (m) => {

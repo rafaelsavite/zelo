@@ -43,20 +43,34 @@ Prefere numa janela comum, com fundo? `npm run navegador`.
 - Reage quando você abre o LoL, o Claude (app, site ou terminal), o Antigravity, Roblox, Discord ou YouTube, e comenta se você passa 1 hora ali. Dá para desligar em Ajustes.
 - Dá oi no começo do dia lembrando de ontem, e nota quando você volta para o PC.
 - Tem rotina: acorda às 7h, toma café, almoça, lancha, janta e dorme às 23h30, de touca. A comida dele serve de lembrete para você comer também. Cutucar acorda (ele fica 10 minutos de pé, resmungando); carinho não. Os horários de dormir e acordar mudam em Ajustes, os das refeições no `config.json`.
+- Tem vontades: entediado, busca a bola sozinho; com saudade, vai até o mouse e acena; cansado, anda devagar, boceja e senta. Leva susto se o mouse passar voando.
+- Percebe quando você abre o código dele num editor (Antigravity, VS Code, Cursor...): vai até a janela, dá palpite sobre a parte que você mexeu e volta para o canto. Só rodando pelo código, e no máximo a cada 15 minutos.
 - Tem humor: cutucar demais irrita, quatro arremessos em 10 minutos emburram (carinho resolve), e cinco carinhos deixam o dia dele mais animado.
 - Cobra e aconselha por conta própria no máximo 6 vezes por dia, com 40 minutos entre uma e outra. As reações acima são curtas, sem som, e têm limite separado (12 por dia). As falas da rotina também são sem som, uma por refeição. Durante a partida de LoL, silêncio.
 
+## Memória para o seu Claude
+O Zelo pode ser a memória do seu Claude Code: o que você decide numa conversa fica guardado e vale nas próximas. Cada pessoa liga o próprio Claude, sem chave nem conta nova.
+
+1. Botão direito no Zelo > **Conectar ao Claude** > **Copiar comando**, e cole no PowerShell.
+2. Abra uma conversa nova e diga "lembra que...", ou pergunte "o que você lembra sobre...?".
+
+Já usa ChatGPT ou outra IA? No mesmo lugar, **Copiar pergunta para outra IA** pede a ela o que já sabe de você. Revise a resposta e cole no Claude Code pedindo para guardar no Zelo.
+
+**Conversar:** um clique nele e o botão aparece (ou use o menu). Você escreve no próprio balão, ele abre o notebook e digita a resposta; Esc fecha. Quem responde é o Claude Code instalado no seu PC, com a sua conta e dentro do limite do seu plano. Ali ele só lembra e consulta a memória: não lê arquivos nem roda comandos.
+
+O Claude também pode falar pela boca do robô. A memória funciona até com o Zelo fechado. Cada lembrança é um arquivo em `%APPDATA%\Zelo\memoria`, que você pode abrir e apagar. Para desligar: `claude mcp remove --scope user zelo`.
+
 ## Privacidade
-Ele lê o nome do programa em foco, o título da janela, o tempo sem mexer no PC e a posição do mouse. Os programas que você abre ficam só na memória, nunca em disco. Não lê teclas, não tira print e não manda nada para a internet. A única hora em que usa a internet é para baixar o Electron na instalação. Em `%APPDATA%\Zelo` (no menu: Sobre o Zelo > Abrir pasta dos dados) ficam só os seus ajustes, os totais de minutos por dia, as respostas, a posição do robô e o perfil da janela.
+Ele lê o nome do programa em foco, o título e a posição da janela, o tempo sem mexer no PC e a posição do mouse. Os programas que você abre ficam só na memória, nunca em disco. Não lê teclas, não tira print e não manda nada para a internet. Se você conectar o seu Claude ou usar a conversa, as mensagens e as lembranças consultadas vão para a Anthropic, como o resto do que você escreve para ele. A única hora em que usa a internet é para baixar o Electron na instalação. Em `%APPDATA%\Zelo` (no menu: Sobre o Zelo > Abrir pasta dos dados) ficam só os seus ajustes, os totais de minutos por dia, as respostas, a posição do robô, o perfil da janela e as lembranças, se você conectar o Claude.
 
 ## Outros programas podem falar por ele
 `node src/avisar.js "Deploy terminou" feliz`. Veja `PROTOCOLO.md`, que também serve para quem quiser fazer um corpo físico.
 
 ## Gerar o instalador
-Rode `npm install` antes. `npm run instalador` cria `instalador/Zelo-Instalador-<versão>.exe`. `npm run icone` redesenha o ícone a partir do robô. O instalador não tem assinatura digital, então o Windows pode avisar "editor desconhecido". Só no Zelo instalado aparece no menu a opção **Iniciar com o Windows**. Desinstalar não apaga `%APPDATA%\Zelo`.
+Rode `npm install` antes. `npm run instalador` cria `instalador/Zelo-Instalador-<versão>.exe`. `npm run icone` redesenha o ícone a partir do robô. O instalador não tem assinatura digital, então o Windows pode avisar "editor desconhecido". Na primeira vez, ele pergunta se deve **iniciar com o Windows**; dá para mudar no menu. Desinstalar não apaga `%APPDATA%\Zelo`.
 
 ## Limites da versão 0.9
-Só Windows tem sensor de janela. Não conversa por voz e não usa IA nas falas: as frases são prontas, em `falas/`.
+Só Windows tem sensor de janela. Não conversa por voz. As falas espontâneas são prontas, em `falas/`; só a conversa usa IA.
 
 ## Contribuir
 Achou um problema ou teve uma ideia? Abra uma [issue](https://github.com/rafaelsavite/zelo/issues). Para mudar o código, comece pelo [CONTRIBUTING.md](CONTRIBUTING.md): tem o mapa do projeto e sugestões para a primeira contribuição.

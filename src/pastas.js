@@ -22,4 +22,12 @@ function trazerDaVersaoAntiga(raiz = RAIZ, dados = DADOS) {
   }
   return trazidos;
 }
-module.exports = { RAIZ, DADOS, CONFIG, trazerDaVersaoAntiga };
+// Em que porta o robô escuta. É para os programas de fora (avisar.js e mcp.js) o acharem.
+function porta() {
+  let p;
+  try {
+    p = JSON.parse(fs.readFileSync(CONFIG, 'utf8').replace(/^\uFEFF/, '')).porta;
+  } catch {}
+  return Number(process.env.ZELO_PORTA) || p || 4777;
+}
+module.exports = { RAIZ, DADOS, CONFIG, porta, trazerDaVersaoAntiga };

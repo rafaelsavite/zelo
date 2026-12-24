@@ -51,7 +51,7 @@ t.test('reage ao abrir LoL, Claude (app, site e terminal) e Antigravity', () => 
     [{ processo: 'claude' }, 'abrir:claude'],
     [{ processo: 'chrome', titulo: 'Ideias - Claude - Google Chrome' }, 'abrir:claude'],
     [{ processo: 'WindowsTerminal', titulo: '✳ Zelo' }, 'abrir:claude'],
-    [{ processo: 'Antigravity IDE', titulo: 'CLAUDE.md - zelo' }, 'abrir:antigravity'],
+    [{ processo: 'Antigravity IDE', titulo: 'CLAUDE.md - outro projeto' }, 'abrir:antigravity'],
   ]) {
     const z = novo();
     z.passar(5, s);
@@ -60,7 +60,7 @@ t.test('reage ao abrir LoL, Claude (app, site e terminal) e Antigravity', () => 
     a.ok(z.reacoes()[0].gesto);
   }
   const z = novo();
-  z.passar(5, { processo: 'Code', titulo: 'CLAUDE.md - zelo' });
+  z.passar(5, { processo: 'Code', titulo: 'CLAUDE.md - outro projeto' });
   a.equal(z.reacoes().length, 0);
 });
 t.test('senta com o notebook no Claude e levanta ao sair', () => {

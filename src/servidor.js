@@ -4,6 +4,7 @@ const fs = require('fs'),
   http = require('http');
 const { spawn } = require('child_process');
 const { Cerebro, diaDe, minutos } = require('./cerebro');
+const { Conversa } = require('./conversa');
 const { Partida } = require('./sensores/lol');
 const { RAIZ, DADOS, CONFIG: ARQ, trazerDaVersaoAntiga } = require('./pastas');
 
@@ -84,6 +85,7 @@ const WEB = {
   '/calendario.js': ['calendario.js', 'text/javascript'],
   '/baloo2.woff2': ['fontes/baloo2.woff2', 'font/woff2'],
 };
+const conversa = new Conversa();
 const servidor = http.createServer((q, r) => {
   const locais = [`127.0.0.1:${PORTA}`, `localhost:${PORTA}`];
   const json = (c, o) => {
@@ -138,10 +140,20 @@ const servidor = http.createServer((q, r) => {
     if (!b || typeof b !== 'object') return json(400, { erro: 'JSON inválido' });
     const agora = Date.now();
     if (rota === '/api/carinho') cerebro.carinho(agora);
+    else if (rota === '/api/papo') cerebro.papear(agora, b.aberto === true);
+    else if (rota === '/api/lembrou') cerebro.lembrou(agora);
     else if (rota === '/api/resposta') cerebro.responder(agora, b.valor);
     else if (rota === '/api/aviso') {
       if (typeof b.texto !== 'string' || !b.texto.trim()) return json(400, { erro: 'falta "texto"' });
       cerebro.avisar(agora, b.texto.trim(), typeof b.humor === 'string' ? b.humor : 'surpreso');
+    } else if (rota === '/api/conversa') {
+      const texto = typeof b.texto === 'string' ? b.texto.trim().slice(0, 1500) : '';
+      if (!texto) return json(400, { erro: 'Escreva alguma coisa primeiro.' });
+      cerebro.papear(agora, true);
+      return conversa.mandar(texto, cerebro.config).then(
+        (resposta) => json(200, { resposta }),
+        (e) => json(503, { erro: e.message }),
+      );
     } else if (rota === '/api/ajustes') {
       const c = ler(ARQ, null);
       if (!c) return json(409, { erro: 'config.json com erro' });
@@ -250,6 +262,31 @@ function abrirJanela(telas) {
   else console.log(`Abra no navegador: ${URL_ZELO}`);
 }
 
+// Rodando pelo código, ele percebe quando mexem nele. O Windows avisa só na mudança; ninguém fica vasculhando a pasta.
+const PARTES = {
+  'cerebro.js': 'cerebro',
+  'robo.js': 'cara',
+  'calendario.js': 'cara',
+  'vida.js': 'pernas',
+  'memoria.js': 'memoria',
+  'mcp.js': 'memoria',
+  'conversa.js': 'boca',
+};
+function vigiarCodigo() {
+  if (RAIZ.includes('app.asar')) return; // instalado, o código não muda
+  for (const pasta of ['src', 'web', 'janela', 'falas']) {
+    try {
+      fs.watch(path.join(RAIZ, pasta), (_, nome) => {
+        if (!/\.(js|html|json)$/.test(nome || '')) return;
+        // o OneDrive também mexe nos arquivos ao sincronizar: só vale se o conteúdo acabou de ser gravado
+        fs.stat(path.join(RAIZ, pasta, nome), (e, a) => {
+          if (!e && Date.now() - a.mtimeMs < 10e3) cerebro.mexeram(Date.now(), pasta === 'falas' ? 'boca' : PARTES[nome] || '');
+        });
+      }).on('error', () => {});
+    } catch {}
+  }
+}
+
 let saindo = false;
 // Salva o dia, desliga o sensor e sai.
 function encerrar() {
@@ -274,6 +311,7 @@ servidor.listen(PORTA, '127.0.0.1', () => {
     }
   };
   abrirSensor(abrir);
+  vigiarCodigo();
   setTimeout(() => abrir([]), 8000);
   new Partida((ev) => cerebro.partida(Date.now(), ev)).iniciar();
   let ultimo = Date.now();
@@ -290,4 +328,4 @@ servidor.listen(PORTA, '127.0.0.1', () => {
   }, 30000);
 });
 
-module.exports = { cerebro, encerrar, PORTA };
+module.exports = { cerebro, encerrar, PORTA, janelaEmFoco: () => visto.lugar };

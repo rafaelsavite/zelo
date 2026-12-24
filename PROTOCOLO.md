@@ -10,6 +10,9 @@ O cérebro roda no PC. O corpo só mostra. Hoje o corpo é uma janela; um ESP32 
 
 **Contar (POST com `content-type: application/json`)**
 - `/api/carinho` `{}`: o sensor de toque na cabeça
+- `/api/conversa` `{ "texto": "..." }`: responde `{ "resposta" }` ou `{ "erro" }`, pelo Claude Code da pessoa
+- `/api/papo` `{ "aberto": true }`: conversa aberta no corpo; ele não puxa outro assunto e os avisos esperam
+- `/api/lembrou` `{}`: algo entrou na memória (só avisa, sem o conteúdo)
 - `/api/resposta` `{ "valor": "sim" | "nao" | "depois" }`
 - `/api/aviso` `{ "texto": "...", "humor": "feliz" }`
 

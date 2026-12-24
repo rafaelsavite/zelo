@@ -77,6 +77,47 @@
         border-top-color: #fff4dc;
         border-bottom: 0;
       }
+      #texto {
+        display: block;
+        max-height: 230px;
+        overflow: hidden;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      #texto.longo {
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #ffc02e transparent;
+      }
+      #papo {
+        display: none;
+        margin-top: 6px;
+      }
+      .papo #fala {
+        width: 318px;
+        text-align: left;
+      }
+      .papo #botoes {
+        display: none;
+      }
+      .papo:not(.pensando) #papo {
+        display: block;
+      }
+      #papo input {
+        width: 100%;
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        border-top: 2px solid #ffc02e88;
+        padding: 8px 0 0;
+        outline: none;
+        user-select: text;
+      }
+      #papo input::placeholder {
+        color: inherit;
+        opacity: 0.6;
+      }
       #botoes {
         display: flex;
         gap: 8px;
@@ -149,6 +190,7 @@
     <div id="fala" role="status">
       <span id="texto"></span>
       <div id="botoes"></div>
+      <form id="papo"><input id="dizer" maxlength="1500" autocomplete="off" aria-label="Fale com o Zelo" /></form>
     </div>
     <script src="/calendario.js"></script>
     <script src="/robo.js"></script>
@@ -257,9 +299,13 @@
           robo.rotina(e);
           raiz.classList.toggle('animado', !!e.animado);
           vida.animado = !!e.animado;
-          if (e.pose) $('robo').dataset.pose = e.pose;
-          else delete $('robo').dataset.pose;
+          posar();
           raiz.classList.toggle('calma', e.humor === 'foco' || e.atividade === 'jogo'); // jogando: não gasta placa de vídeo respirando
+          if (papo) {
+            // conversando, o balão é da conversa; só o começo de uma partida interrompe
+            if (e.humor === 'foco') fecharPapo();
+            else return;
+          }
           if (e.fala?.id === falaId) return;
           falaId = e.fala?.id;
           fala.classList.toggle('on', !!e.fala);
@@ -273,25 +319,150 @@
               return x;
             }),
           );
-          fw = fala.offsetWidth;
-          fh = fala.offsetHeight;
+          if (e.fala.conversar) {
+            const x = document.createElement('button');
+            x.textContent = 'Conversar';
+            x.onclick = abrirPapo;
+            $('botoes').append(x);
+          }
+          medir();
+          if (e.fala.visita) zelo.visitar();
           if (e.fala.gesto) gesto(e.fala.gesto);
           if (e.fala.tipo === 'anonovo') robo.fogos(10);
           acordar();
-          if (e.ajustes.som && !primeiro && !['partida', 'obrigado', 'brincar', 'reacao', 'rotina'].includes(e.fala.tipo)) bip();
+          if (
+            e.ajustes.som &&
+            !primeiro &&
+            !['partida', 'obrigado', 'brincar', 'reacao', 'rotina', 'conversa'].includes(e.fala.tipo)
+          )
+            bip();
         });
-        robo.aoCarinho = () => mandar('carinho');
+        robo.aoCarinho = () => {
+          vida.atencao();
+          mandar('carinho');
+        };
+        // ---- conversa: tudo no balão dele. A pessoa escreve, ele abre o notebook e digita a resposta.
+        let papo = null; // { ocupado, vez }
+        function medir() {
+          $('texto').classList.toggle('longo', $('texto').scrollHeight > 236); // barra de rolagem só quando não cabe
+          fw = fala.offsetWidth;
+          fh = fala.offsetHeight;
+          ultF = '';
+          acordar();
+        }
+        function posar() {
+          const p = papo?.ocupado ? 'notebook' : est?.pose;
+          if (p) $('robo').dataset.pose = p;
+          else delete $('robo').dataset.pose;
+        }
+        const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        function abrirPapo() {
+          if (papo || !est || est.humor === 'foco') return;
+          papo = { ocupado: false };
+          vida.atencao();
+          vida.guardarBola();
+          vida.parar();
+          mandar('papo', { aberto: true });
+          raiz.classList.add('papo');
+          $('texto').textContent = 'Fala comigo.';
+          $('dizer').value = '';
+          $('dizer').placeholder = 'Escreva e aperte Enter';
+          fala.classList.add('on');
+          medir();
+          zelo.papo(true);
+          $('dizer').focus();
+        }
+        function fecharPapo() {
+          if (!papo) return;
+          papo = null;
+          raiz.classList.remove('papo', 'pensando');
+          fala.classList.remove('on');
+          falaId = undefined; // se algo ficou esperando, o próximo estado mostra
+          robo.digitar(false);
+          posar();
+          zelo.papo(false);
+          mandar('papo', { aberto: false });
+          acordar();
+        }
+        // Escreve letra por letra. Texto longo sai mais rápido, para nunca passar de uns 5 segundos.
+        async function digitar(texto, meu) {
+          const letras = [...texto],
+            passo = robo.calmo.matches ? letras.length : Math.max(1, Math.ceil(letras.length / 160));
+          for (let i = passo; papo === meu; i += passo) {
+            $('texto').textContent = letras.slice(0, i).join('');
+            $('texto').scrollTop = 1e6;
+            medir();
+            if (i >= letras.length) break;
+            await esperar(30);
+          }
+        }
+        $('papo').onsubmit = async (e) => {
+          e.preventDefault();
+          const texto = $('dizer').value.trim(),
+            meu = papo;
+          if (!texto || !meu || meu.ocupado) return;
+          meu.ocupado = true;
+          raiz.classList.add('pensando');
+          vida.trava = 0;
+          vida.anim('');
+          posar();
+          robo.digitar(true);
+          let n = 0;
+          const pontos = () => {
+            $('texto').textContent = '.'.repeat((n++ % 3) + 1);
+            medir();
+          };
+          pontos();
+          const t = setInterval(pontos, 400);
+          let r;
+          try {
+            const q = await fetch('/api/conversa', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ texto }),
+            });
+            r = await q.json();
+          } catch {
+            r = {};
+          }
+          clearInterval(t);
+          if (papo !== meu) return; // fecharam no meio
+          await digitar(r.resposta || r.erro || 'Me perdi aqui. Tenta de novo?', meu);
+          if (papo !== meu) return;
+          meu.ocupado = false;
+          robo.digitar(false);
+          posar();
+          raiz.classList.remove('pensando');
+          $('dizer').value = r.resposta ? '' : texto; // se deu erro, não perde o que a pessoa escreveu
+          $('dizer').placeholder = 'Responder (Esc fecha)';
+          medir();
+          $('dizer').focus();
+          if (!document.hasFocus()) sairSozinho();
+        };
+        addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') fecharPapo();
+        });
+        // Foi para outro programa: dá tempo de ler e fecha, a não ser que tenha algo escrito ou a resposta a caminho.
+        let tSair;
+        function sairSozinho() {
+          clearTimeout(tSair);
+          tSair = setTimeout(() => {
+            if (papo && !papo.ocupado && !$('dizer').value && !document.hasFocus()) fecharPapo();
+          }, 12e3);
+        }
+        addEventListener('blur', sairSozinho);
         // Gesto pedido de fora (uma fala, o menu). Não interrompe partida, jogo nem brincadeira.
         function gesto(g) {
-          if (est?.humor !== 'foco' && est?.atividade !== 'jogo' && !pega && !vida.noAr && !vida.bola) {
+          if (est?.humor !== 'foco' && est?.atividade !== 'jogo' && !papo && !pega && !vida.noAr && !vida.bola) {
             vida.gesto(g);
             acordar();
           }
         }
         function brincar() {
-          if (est?.humor === 'foco') return;
+          if (est?.humor === 'foco' || papo) return;
           if (est) est.dormindo = false; // o cérebro confirma já já; sem isto a bola sumiria antes
           acordar();
+          vida.atencao();
           vida.jogarBola(area());
           zelo.fala('brincar');
         }
@@ -317,6 +488,8 @@
           tToque = setTimeout(() => {
             const n = toques;
             toques = 0;
+            vida.atencao();
+            if (papo) return $('dizer').focus();
             n === 2 ? brincar() : zelo.cutucar(n);
           }, 300);
         }
@@ -380,7 +553,18 @@
           e.preventDefault();
           zelo.menu();
         });
+        let susto = 0,
+          tCursor = 0;
         zelo.aoCursor((x, y) => {
+          // o mouse passou voando na frente dele: leva um susto, no máximo um a cada meio minuto
+          const t = performance.now(),
+            v = Math.hypot(x - mouse.x, y - mouse.y) / Math.max(0.03, (t - tCursor) / 1000),
+            perto = Math.hypot(x - vida.x, y - (vida.y - vida.tam / 2)) < vida.tam;
+          if (perto && v > 5000 && t - tCursor < 100 && t > susto && est && !est.dormindo && !est.fala && !est.comendo) {
+            susto = t + 30e3;
+            gesto('susto');
+          }
+          tCursor = t;
           mouse = { x, y };
           mirar();
           tocavel();
@@ -405,7 +589,27 @@
           raiz.style.setProperty('--tam', c.tam + 'px');
           acordar();
         });
-        zelo.aoComando((o) => {
+        // Vai até x. Vindo de outro monitor, entra pela beirada; a janela leva um instante para mudar de tamanho.
+        let visitando = false;
+        async function visita(x, mudou) {
+          if (mudou) await esperar(400);
+          if (papo || pega || est?.humor === 'foco') return;
+          vida.guardarBola();
+          if (mudou) {
+            vida.x = lim(vida.x, 0, innerWidth);
+            vida.y = innerHeight;
+            vida.noAr = false;
+          }
+          vida.trava = 0;
+          visitando = true;
+          vida.ir(x, vida.energia === 'quietinho' ? 'andar' : 'correr', () => {
+            visitando = false;
+          });
+          acordar();
+        }
+        zelo.aoComando((o, ...a) => {
+          if (o === 'visita') visita(...a);
+          if (o === 'papo') abrirPapo();
           if (o === 'bola') brincar();
           if (o === 'oi') gesto('acenar');
           if (o === 'guardar') vida.guardarBola();
@@ -425,7 +629,7 @@
             t = vida.tam;
           if (vida.bola && Math.hypot(x - vida.bola.x, y - vida.bola.y) < 44) return true;
           if (((x - vida.x) / (t * 0.4)) ** 2 + ((y - (vida.y - t * 0.45)) / (t * 0.42)) ** 2 < 1) return true;
-          return !!est?.fala && x > fala.fx && x < fala.fx + fw && y > fala.fy && y < fala.fy + fh;
+          return (!!papo || !!est?.fala) && x > fala.fx && x < fala.fx + fw && y > fala.fy && y < fala.fy + fh;
         }
         // Olha para o mouse.
         function mirar() {
@@ -481,8 +685,9 @@
             area: area(),
             mouse,
             quieto: est?.humor === 'foco' || est?.atividade === 'ausente' || est?.dormindo,
+            conta: est?.atividade !== 'ausente' && !est?.dormindo, // sem ninguém por perto, não sente falta
             calmo: est?.atividade === 'jogo' || est?.atividade === 'estudo' || est?.emburrado,
-            ocupado: !!falando || !!emCima || !!est?.comendo, // come sentado, sem passear
+            ocupado: !!papo || (!(visitando && vida.destino) && (!!falando || !!emCima)) || !!est?.comendo, // come sentado, sem passear
           };
           let r = Math.min(dt, 0.25);
           do {
@@ -504,7 +709,7 @@
               $('gira').setAttribute('transform', `rotate(${(b.ang * 57.3).toFixed(1)})`);
             }
           }
-          if (est?.fala) {
+          if (papo || est?.fala) {
             const fx = Math.round(lim(vida.x - fw / 2, 6, innerWidth - fw - 6)),
               fy = Math.round(Math.max(4, vida.y - T * (visual === 'classico' ? 1 : 1.06) - fh + 2)),
               kf = fx + ',' + fy + ',' + Math.round(vida.x);
