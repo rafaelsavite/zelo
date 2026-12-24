@@ -3,6 +3,8 @@
 (() => {
   // Chapéu de festa, usado nos dois visuais.
   const FESTA = `<g class="z-festa"><g transform="translate(118 64) rotate(-24)" stroke="#17101C" stroke-width="5" stroke-linejoin="round"><path d="M-44 0L0-104L44 0Q0 18-44 0Z" fill="#6B3FB5"/><path d="M-32-28Q2-14 32-28L22-52Q0-42-22-52Z" fill="#FFC02E" stroke-width="3"/><path d="M-14-70Q0-64 14-70L0-104Z" fill="#FF6FBE" stroke-width="3"/><g fill="#5CFFE4" stroke="none"><circle cx="-20" cy="-8" r="5"/><circle cx="4" cy="-4" r="5"/><circle cx="26" cy="-9" r="5"/></g><circle cy="-106" r="15" fill="#FFF4DC" stroke-width="4"/></g></g>`;
+  // Comidas, usadas nos dois visuais. Só o z-bocado sobe até a boca (veja mastigar).
+  const COMIDA = `<g class="z-comida" stroke="#17101C" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><g class="z-prato"><g class="z-bocado"><path d="M206 298L246 326" stroke-width="13"/><path d="M206 298L246 326" stroke="#D5DCE8" stroke-width="6"/><ellipse cx="202" cy="294" rx="15" ry="10" fill="#FFF9EE" stroke-width="4"/></g><path d="M148 326q4-30 52-32q48 2 52 32Z" fill="#FFF9EE"/><path d="M196 326q2-26 26-26q24 4 28 26Z" fill="#8A4B2A" stroke-width="3"/><circle cx="166" cy="314" r="7" fill="#6CC04A" stroke-width="3"/><path d="M136 322h128q-4 44-40 52h-48q-36-8-40-52Z" fill="#E0513F"/><path d="M152 336q4 16 16 24" fill="none" stroke="#FF9A85"/></g><g class="z-cafe"><g class="z-bocado"><path d="M238 322q28-2 26 18t-30 18" fill="none" stroke-width="17"/><path d="M238 322q28-2 26 18t-30 18" fill="none" stroke="#5CC8D6" stroke-width="7"/><path d="M160 306h80v52q0 16-16 16h-48q-16 0-16-16Z" fill="#5CC8D6"/><ellipse cx="200" cy="306" rx="40" ry="10" fill="#5A3220"/><path d="M174 330v22" stroke="#C4F1F5"/></g></g><g class="z-biscoito"><g class="z-bocado"><circle cx="200" cy="332" r="36" fill="#DDA052"/><path d="M178 318q8-10 20-10" fill="none" stroke="#F6CE8C"/><g fill="#5A3220" stroke="none"><circle cx="186" cy="338" r="6"/><circle cx="212" cy="320" r="6"/><circle cx="214" cy="348" r="6"/><circle cx="192" cy="356" r="4"/></g></g></g></g>`;
   // Visual clássico.
   const SVG = `<svg viewBox="0 0 400 420" role="img" aria-label="Zelo, um robozinho" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -37,7 +39,8 @@
       </g>
     </g>
     <circle cx="200" cy="318" r="13" fill="#7A2E63"/><circle class="z-luz" cx="200" cy="318" r="7" fill="#FF6B4A"/>
-    <g class="z-gorro"><path d="M124 98C134 48 170 12 212 16C244 19 264 36 270 58C256 52 246 54 240 62C243 74 243 86 240 98Z" fill="#E0313F"/><path d="M150 82C158 56 178 36 204 32" fill="none" stroke="#FF6B70" stroke-width="7" stroke-linecap="round"/><rect x="112" y="84" width="140" height="28" rx="14" fill="#FFF9EE"/><circle cx="272" cy="66" r="17" fill="#FFF9EE"/></g><g transform="translate(16 38)">${FESTA}</g>
+    <g class="z-gorro"><path d="M124 98C134 48 170 12 212 16C244 19 264 36 270 58C256 52 246 54 240 62C243 74 243 86 240 98Z" fill="#E0313F"/><path d="M150 82C158 56 178 36 204 32" fill="none" stroke="#FF6B70" stroke-width="7" stroke-linecap="round"/><rect x="112" y="84" width="140" height="28" rx="14" fill="#FFF9EE"/><circle cx="272" cy="66" r="17" fill="#FFF9EE"/></g><g class="z-soneca"><path d="M124 98C134 48 170 12 212 16C244 19 264 36 270 58C256 52 246 54 240 62C243 74 243 86 240 98Z" fill="#5468C9"/><path d="M150 82C158 56 178 36 204 32" fill="none" stroke="#8FA0F0" stroke-width="7" stroke-linecap="round"/><rect x="112" y="84" width="140" height="28" rx="14" fill="#FFF9EE"/><circle cx="272" cy="66" r="17" fill="#FFF9EE"/></g><g transform="translate(16 38)">${FESTA}</g>
+    ${COMIDA}
   </g>
   <g class="z-extras"></g></svg>`;
 
@@ -113,6 +116,7 @@
     <g transform="translate(8 2) rotate(-24 110 80) scale(.8)"><g class="z-gorro"><path d="M124 98C134 48 170 12 212 16C244 19 264 36 270 58C256 52 246 54 240 62C243 74 243 86 240 98Z" fill="#E0313F"/><path d="M150 82C158 56 178 36 204 32" fill="none" stroke="#FF6B70" stroke-width="7" stroke-linecap="round"/><rect x="112" y="84" width="140" height="28" rx="14" fill="#FFF9EE"/><circle cx="272" cy="66" r="17" fill="#FFF9EE"/></g></g>
     <g transform="translate(8 2) rotate(-24 110 80) scale(.8)"><g class="z-dormir"><path d="M124 98C134 48 170 12 212 16C244 19 264 36 270 58C256 52 246 54 240 62C243 74 243 86 240 98Z" fill="#5468C9"/><path d="M150 82C158 56 178 36 204 32" fill="none" stroke="#8FA0F0" stroke-width="7" stroke-linecap="round"/><rect x="112" y="84" width="140" height="28" rx="14" fill="#FFF9EE"/><circle cx="272" cy="66" r="17" fill="#FFF9EE"/></g></g>
     ${FESTA}
+    ${COMIDA}
   </g>
   <g class="z-extras"></g></svg>`;
   // Humores (data-h), movimentos (data-a), pose e roupinhas ligam as partes do desenho por aqui.
@@ -143,6 +147,11 @@
   [data-mao=sorvete]:not([data-pose]) .z-sorvete,[data-mao=estrelinha]:not([data-pose]) .z-estrelinha,[data-mao=controle]:not([data-pose]):not([data-a]) .z-controle{display:block}
   [data-corpo=pijama] .z-pano{fill:#6C7FD8}[data-corpo=pijama] .z-manga{stroke:#6C7FD8}[data-corpo=branco] .z-pano{fill:#FBF8FF}[data-corpo=branco] .z-manga{stroke:#FBF8FF}[data-corpo=branco] .z-capuz{fill:#DCD3EA}
   [data-corpo=pijama][data-a=espreguicar] .z-abertos,[data-corpo=pijama][data-a=espreguicar] .z-arcos{display:none}[data-corpo=pijama][data-a=espreguicar] .z-fechados{display:block}
+  /* rotina: dormindo põe a touca e larga o resto; comendo, as mãos ficam para a comida */
+  .z-soneca,.z-prato,.z-cafe,.z-biscoito{display:none}
+  [data-dormindo] .z-dormir,[data-dormindo] .z-soneca{display:block}:not(.dev)[data-dormindo] .z-antena{display:none}
+  [data-dormindo] :is(.z-gorro,.z-touca,.z-festa,.z-neon,.z-testa,.z-sorvete,.z-controle,.z-estrelinha),[data-comida] :is(.z-sorvete,.z-controle,.z-estrelinha){display:none!important}
+  [data-comida=prato]:not([data-a]) .z-prato,[data-comida=cafe]:not([data-a]) .z-cafe,[data-comida=biscoito]:not([data-a]) .z-biscoito{display:block}
   .dev .z-braco-e,.dev .z-braco-d{transform-box:view-box}.dev .z-braco-e{transform-origin:134px 288px}.dev .z-braco-d{transform-origin:266px 288px}
   @keyframes z-cai{from{opacity:0;transform:translate(0,0) rotate(0)}15%,75%{opacity:1}to{opacity:0;transform:translate(var(--v),300px) rotate(300deg)}}.z-cai{animation:z-cai 4.5s linear both}
   @keyframes z-fogo{0%{opacity:0;transform:scale(.05)}20%{opacity:1}60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(14px) scale(1.08)}}.z-fogo{transform-origin:50% 50%;animation:z-fogo 1.3s ease-out both}
@@ -241,8 +250,9 @@
         this.mover('.z-rosto', `translate(${(this.x * 11).toFixed(1)}px,${(this.y * 7).toFixed(1)}px)`);
         this.mover('.z-olhar', `translate(${(this.x * 17).toFixed(1)}px,${(this.y * 11).toFixed(1)}px)`);
         this.respirar(t / 1000);
+        const levando = this.mastigar(t / 1000);
         this.rapido = mexendo;
-        this.timer = setTimeout(() => requestAnimationFrame(this.passo), mexendo ? 8 : 60);
+        this.timer = setTimeout(() => requestAnimationFrame(this.passo), mexendo ? 8 : levando ? 16 : 60);
       };
       requestAnimationFrame(this.passo);
       const piscar = () => {
@@ -376,6 +386,40 @@
       );
       this.mover('.z-antena', `rotate(${(5 * o).toFixed(1)}deg)`);
     }
+    // Sono e refeição, como vêm do cérebro (dormindo, comendo).
+    rotina({ dormindo, comendo }) {
+      if (dormindo) this.el.dataset.dormindo = '';
+      else delete this.el.dataset.dormindo;
+      const c = comendo ? (['cafe', 'biscoito'].includes(comendo.comida) ? comendo.comida : 'prato') : '';
+      if (c === (this.comida || '')) return;
+      if (this.comida) this.mover(`.z-${this.comida} .z-bocado`, '');
+      this.comida = c;
+      if (c) this.el.dataset.comida = c;
+      else {
+        delete this.el.dataset.comida;
+        this.$('.z-boca').setAttribute('d', BOCA[this.h]);
+      }
+    }
+    // Leva um bocado à boca a cada 4 segundos e mastiga. Feito aqui, e não em CSS infinito, para pesar
+    // só enquanto a mão se mexe. Devolve se precisa de quadros mais rápidos.
+    mastigar(s) {
+      if (!this.comida) return false;
+      const alvo = `.z-${this.comida} .z-bocado`;
+      if (this.calmo.matches || this.el.dataset.a || this.el.closest('.calma')) {
+        this.mover(alvo, '');
+        return false;
+      }
+      const c = s % 4,
+        suave = (k) => k * k * (3 - 2 * k),
+        sobe = c < 0.8 ? suave(c / 0.8) : c < 1.2 ? 1 : c < 1.9 ? 1 - suave((c - 1.2) / 0.7) : 0,
+        alto = this.el.classList.contains('dev') ? 88 : 58;
+      this.mover(alvo, sobe ? `translateY(${(-alto * sobe).toFixed(1)}px)` : '');
+      const boca =
+        c > 0.5 && c < 1.2 ? BOCA.surpreso : c >= 1.2 && c < 3.4 ? (Math.floor(c * 5) % 2 ? BOCA.foco : BOCA.sono) : BOCA[this.h];
+      const b = this.$('.z-boca');
+      if (b.getAttribute('d') !== boca) b.setAttribute('d', boca);
+      return c < 1.9;
+    }
     // Troca a cara e liga o que sobe dela (z de sono, corações de carinho).
     humor(h) {
       if (!BOCA[h]) h = 'normal';
@@ -407,7 +451,7 @@
     }
     // Um símbolo que sobe e some, como ♥ ou z.
     subir(txt, cor) {
-      if (document.hidden) return;
+      if (document.hidden || (txt === 'z' && this.el.closest('.calma'))) return; // jogando de noite, nem os z
       const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
       t.textContent = txt;
       t.setAttribute('x', 262 + Math.random() * 60);

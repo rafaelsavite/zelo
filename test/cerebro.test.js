@@ -12,7 +12,7 @@ function novo(hora = 14, extra = {}, historico = []) {
   let agora = new Date(2026, 11, 23, hora, 0, 0).getTime();
   const ditas = [];
   const c = new Cerebro({
-    config: { ...le('config.exemplo.json'), nome: 'Teste', reagir: false, ...extra },
+    config: { ...le('config.exemplo.json'), nome: 'Teste', reagir: false, rotina: { ativo: false }, ...extra },
     falas,
     historico,
     agora,

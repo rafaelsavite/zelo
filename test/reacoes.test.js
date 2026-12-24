@@ -12,7 +12,7 @@ const falas = { debochado: le('falas/debochado.json'), fofo: le('falas/fofo.json
 function novo({ hora = 14, historico = [], oi = false, ...extra } = {}) {
   let agora = new Date(2026, 11, 23, hora, 0, 0).getTime();
   const ditas = [];
-  const c = new Cerebro({ config: { ...exemplo, nome: 'Teste', ...extra }, falas, historico, agora });
+  const c = new Cerebro({ config: { ...exemplo, nome: 'Teste', rotina: { ativo: false }, ...extra }, falas, historico, agora });
   if (!oi) c.dia.feitos.oi = 1;
   c.aoMudar((e) => {
     if (e.fala && ditas.at(-1)?.id !== e.fala.id) ditas.push({ ...e.fala, em: agora });

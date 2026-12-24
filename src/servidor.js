@@ -3,7 +3,7 @@ const fs = require('fs'),
   path = require('path'),
   http = require('http');
 const { spawn } = require('child_process');
-const { Cerebro, diaDe } = require('./cerebro');
+const { Cerebro, diaDe, minutos } = require('./cerebro');
 const { Partida } = require('./sensores/lol');
 const { RAIZ, DADOS, CONFIG: ARQ, trazerDaVersaoAntiga } = require('./pastas');
 
@@ -30,7 +30,7 @@ function carregar() {
     console.log('config.json com erro de escrita: mantendo os ajustes anteriores.');
     return null;
   }
-  return { ...exemplo, ...c, estudo: { ...exemplo.estudo, ...c.estudo } };
+  return { ...exemplo, ...c, estudo: { ...exemplo.estudo, ...c.estudo }, rotina: { ...exemplo.rotina, ...c.rotina } };
 }
 const falas = Object.fromEntries(
   fs
@@ -149,6 +149,8 @@ const servidor = http.createServer((q, r) => {
       if (falas[b.personalidade]) c.personalidade = b.personalidade;
       if (typeof b.som === 'boolean') c.som = b.som;
       if (typeof b.reagir === 'boolean') c.reagir = b.reagir;
+      if (typeof b.rotina === 'boolean') c.rotina = { ...c.rotina, ativo: b.rotina };
+      for (const k of ['acordar', 'dormir']) if (minutos(b[k]) >= 0) c.rotina = { ...c.rotina, [k]: b[k] };
       if (b.metaMin >= 5 && b.metaMin <= 720) c.estudo = { ...c.estudo, metaMin: Number(b.metaMin) };
       if (b.maxFalasPorDia >= 0 && b.maxFalasPorDia <= 40) c.maxFalasPorDia = Number(b.maxFalasPorDia);
       gravar(ARQ, c);

@@ -13,7 +13,7 @@ async function desenhar(tamanhos) {
   const svg = div.querySelector('svg');
   svg
     .querySelectorAll(
-      '.z-arcos,.z-fechados,.z-bochechas,.z-sombra,.z-extras,.z-gorro,.z-note,.z-dormir,.z-touca,.z-neon,.z-testa,.z-sorvete,.z-controle,.z-cachecol,.z-flor,.z-pijama,.z-festa,.z-estrelinha',
+      '.z-arcos,.z-fechados,.z-bochechas,.z-sombra,.z-extras,.z-gorro,.z-note,.z-dormir,.z-touca,.z-neon,.z-testa,.z-sorvete,.z-controle,.z-cachecol,.z-flor,.z-pijama,.z-festa,.z-estrelinha,.z-comida,.z-soneca',
     )
     .forEach((e) => e.remove());
   const saida = [];

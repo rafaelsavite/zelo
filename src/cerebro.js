@@ -33,6 +33,16 @@ function momentos(ms) {
   m.push(estacao(d));
   return m;
 }
+// "07:30" em minutos desde a meia-noite; NaN se a hora estiver escrita errado.
+function minutos(hhmm) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || '');
+  return m && m[1] < 24 && m[2] < 60 ? m[1] * 60 + +m[2] : NaN;
+}
+// Quantos minutos se passaram desde a última vez que deu essa hora.
+function desde(ms, hhmm) {
+  const d = new Date(ms);
+  return (d.getHours() * 60 + d.getMinutes() - minutos(hhmm) + 1440) % 1440;
+}
 // Segundos em texto de gente: "45 min", "1 hora", "2h05".
 function duracao(seg) {
   const m = Math.floor(seg / 60),
@@ -74,6 +84,11 @@ class Cerebro {
     this.arremessos = [];
     this.toques = [];
     this.emburradoAte = 0;
+    this.acordadoAte = agora + 10 * MIN * 1000; // abriu o Zelo de noite? Ele recebe a pessoa antes de cochilar
+    this.eraNoite = this.noite(agora);
+    this.dormia = false;
+    this.refeicao = null;
+    this.comia = false;
     this.dia = salvo && salvo.dia === diaDe(agora) ? { ...this.diaNovo(agora), ...salvo } : this.diaNovo(agora);
   }
   // Contadores zerados para um dia que começa. É isto que vai para o hoje.json.
@@ -197,6 +212,56 @@ class Cerebro {
     });
     return true;
   }
+  // Está na hora de ele dormir? Na virada do ano, ninguém dorme cedo.
+  noite(agora) {
+    const r = this.config.rotina;
+    if (!r?.ativo || ['vespera', 'virada'].includes(reveillon(new Date(agora)))) return false;
+    const sono = (minutos(r.acordar) - minutos(r.dormir) + 1440) % 1440;
+    return desde(agora, r.dormir) < sono; // hora escrita errado vira NaN, e aí ele não dorme
+  }
+  dormindo(agora) {
+    return !this.emPartida && agora >= this.acordadoAte && this.noite(agora);
+  }
+  // A refeição em andamento, ou null.
+  comendo(agora) {
+    const ok = this.refeicao && agora < this.refeicao.ate && !this.ausente && !this.emPartida && !this.dormindo(agora);
+    return ok ? { id: this.refeicao.id, comida: this.refeicao.comida } : null;
+  }
+  // O dia dele: acordar, comer e dormir. Fala curta, sem som, fora do limite diário.
+  rotina(agora) {
+    const r = this.config.rotina,
+      noite = this.noite(agora),
+      acordou = this.eraNoite && !noite;
+    this.eraNoite = noite;
+    if (!r?.ativo) return void (this.refeicao = null);
+    if (this.emPartida || this.ausente || this.fala) return;
+    const falar = (texto, op) => {
+      this.ultimaDoMundo = agora;
+      this.dizer(agora, texto, { seg: 8, conta: false, tipo: 'rotina', ...op });
+    };
+    if (acordou) return falar(this.frase('acordar'), { humor: 'feliz', gesto: 'espreguicar' });
+    if (this.dormindo(agora)) {
+      // passada a primeira hora, só cochila: ninguém precisa de "boa noite" às 4 da manhã
+      if (this.dia.feitos.boanoite || desde(agora, r.dormir) >= 60) return;
+      this.dia.feitos.boanoite = 1;
+      return falar(this.frase('boanoite'), { humor: 'sono' });
+    }
+    // o "oi" do dia vem antes da comida, e uma fala não atropela a outra
+    if ((this.config.reagir && !this.dia.feitos.oi) || agora - this.ultimaDoMundo < MIN * 1000) return;
+    // até 1 hora de atraso ainda vale: dá tempo de a partida acabar ou de a pessoa voltar
+    const m = (r.refeicoes || []).find((x) => desde(agora, x.hora) < 60 && !this.dia.feitos[`refeicao ${x.id}`]);
+    if (!m) return;
+    this.dia.feitos[`refeicao ${m.id}`] = 1;
+    this.refeicao = { id: m.id, comida: m.comida || 'prato', ate: agora + 2 * MIN * 1000 };
+    falar(this.frase(`comer:${m.id}`) || this.frase('comer'), { humor: 'feliz' });
+  }
+  // Mexeram com ele no meio do sono: fica de pé por 10 minutos. Devolve se ele dormia.
+  acordar(agora) {
+    if (!this.dormindo(agora)) return false;
+    this.acordadoAte = agora + 10 * MIN * 1000;
+    this.dormia = false;
+    return true;
+  }
   // Qual item de config.reacoes corresponde ao programa em foco. O processo vale mais que o título.
   qualPrograma(s) {
     const proc = normal(s.processo),
@@ -209,9 +274,10 @@ class Cerebro {
   }
   // O que acontece no PC: datas de festa, primeiro oi do dia, volta de uma ausência e programas abertos.
   mundo(agora, s, seg, voltouDepoisDe) {
-    if (!this.config.reagir || this.ausente) return;
+    if (!this.config.reagir || this.ausente || this.dormindo(agora)) return;
     if (this.festa(agora)) return;
-    if (!this.dia.feitos.oi && !this.emPartida && !this.fala) return this.saudar(agora);
+    if (!this.dia.feitos.oi && !this.emPartida && !this.fala && agora - this.ultimaDoMundo >= MIN * 1000)
+      return this.saudar(agora);
     if (voltouDepoisDe >= 10 * MIN * 1000)
       this.reagir(
         agora,
@@ -266,7 +332,8 @@ class Cerebro {
     }
     const antes = this.humor(agora),
       poseAntes = this.poseAtual;
-    if (this.fala && agora > this.falaAte) this.fala = null;
+    const calou = !!this.fala && agora > this.falaAte; // sem avisar, o balão ficaria na tela até o próximo aviso geral
+    if (calou) this.fala = null;
 
     this.atividade = this.classificar(s);
     // videoaula deixa o mouse parado, então estudo tolera mais tempo
@@ -297,8 +364,16 @@ class Cerebro {
     }
 
     this.regras(agora);
+    this.rotina(agora);
     this.mundo(agora, s, seg, voltouDepoisDe);
-    if (antes !== this.humor(agora) || poseAntes !== this.pose(agora) || estavaAusente !== this.ausente) this.avisarMudanca();
+    // sono e refeição mudam só com o relógio: compara com a volta anterior
+    const dorme = this.dormindo(agora),
+      come = !!this.comendo(agora),
+      mudou = calou || dorme !== this.dormia || come !== this.comia;
+    this.dormia = dorme;
+    this.comia = come;
+    if (mudou || antes !== this.humor(agora) || poseAntes !== this.pose(agora) || estavaAusente !== this.ausente)
+      this.avisarMudanca();
   }
 
   // Cuidados com a pessoa, em ordem de importância. No máximo uma fala por vez.
@@ -358,7 +433,7 @@ class Cerebro {
       this.semPausa = 0;
       return this.dizer(agora, this.frase('pausa', { tempo: duracao(c.pausaCadaMin * MIN) }), { humor: 'normal', tipo: 'pausa' });
     }
-    if (agora - this.ultimoCarinho >= c.carinhoCadaMin * MIN * 1000) {
+    if (!this.dormindo(agora) && agora - this.ultimoCarinho >= c.carinhoCadaMin * MIN * 1000) {
       this.ultimoCarinho = agora - c.carinhoCadaMin * MIN * 500; // volta a pedir na metade do tempo
       return this.dizer(agora, this.frase('carinho'), { humor: 'carente', tipo: 'carinho' });
     }
@@ -375,11 +450,15 @@ class Cerebro {
       this.toques = [];
       return this.dizer(agora, this.frase('perdoado'), { humor: 'carinho', seg: 5, conta: false, tipo: 'obrigado' });
     }
+    // cafuné não acorda: ele só resmunga, sonhando
+    if (this.dormindo(agora))
+      return this.dizer(agora, this.frase('sonhando'), { humor: 'sono', seg: 5, conta: false, tipo: 'obrigado' });
     this.dizer(agora, this.frase('obrigado'), { humor: 'carinho', seg: 5, conta: false, tipo: 'obrigado' });
   }
   // Brincadeira que a pessoa começou. Nunca passa por cima de uma fala importante.
   brincadeira(agora, tipo) {
     this.relogio = agora;
+    const acordou = this.acordar(agora);
     if (tipo === 'arremesso') {
       // quatro em 10 minutos e ele emburra, até ganhar carinho (ou passar 1 hora)
       this.arremessos = [...this.arremessos.filter((t) => agora - t < 600e3), agora];
@@ -388,8 +467,12 @@ class Cerebro {
         tipo = 'emburrado';
       }
     }
-    if (this.emPartida || (this.fala && !['brincar', 'obrigado', 'reacao'].includes(this.fala.tipo))) return;
-    const humor = { arremesso: 'surpreso', cutucada: 'surpreso', cutucadaDemais: 'bravo', emburrado: 'bravo' }[tipo] || 'feliz';
+    if (acordou && tipo !== 'emburrado') tipo = 'acordado';
+    if (this.emPartida || (this.fala && !['brincar', 'obrigado', 'reacao', 'rotina'].includes(this.fala.tipo)))
+      return acordou ? this.avisarMudanca() : undefined;
+    const humor =
+      { acordado: 'surpreso', arremesso: 'surpreso', cutucada: 'surpreso', cutucadaDemais: 'bravo', emburrado: 'bravo' }[tipo] ||
+      'feliz';
     this.dizer(agora, this.frase(tipo), { humor, seg: 3.5, conta: false, tipo: 'brincar' });
   }
   // Cliques nele. Quatro em 12 segundos, ou três de uma vez, já é demais.
@@ -403,6 +486,8 @@ class Cerebro {
       this.config.reagir &&
       !this.ausente &&
       !this.emPartida &&
+      !this.dormindo(agora) &&
+      !this.comendo(agora) &&
       agora - this.progDesde >= 3000 &&
       (this.config.reacoes || []).find((x) => x.id === this.progAtual);
     return (this.poseAtual = (r && r.pose) || '');
@@ -444,6 +529,7 @@ class Cerebro {
     if (this.humorTemp && agora < this.humorTemp.ate && this.fala) return this.humorTemp.humor;
     if (this.ausente) return 'sono';
     if (this.emPartida) return 'foco';
+    if (this.dormindo(agora)) return 'sono';
     if (this.emburrado(agora)) return 'bravo';
     if (agora - this.ultimoCarinho > this.config.carinhoCadaMin * MIN * 1000) return 'carente';
     return 'normal';
@@ -452,6 +538,8 @@ class Cerebro {
   estado(agora = Date.now()) {
     return {
       pose: this.pose(agora),
+      dormindo: this.dormindo(agora),
+      comendo: this.comendo(agora),
       emburrado: this.emburrado(agora),
       animado: this.dia.carinhos >= 5 && !this.emburrado(agora), // 5 carinhos deixam o dia dele mais animado
       humor: this.humor(agora),
@@ -468,10 +556,13 @@ class Cerebro {
         personalidade: this.config.personalidade,
         som: this.config.som,
         reagir: this.config.reagir,
+        rotina: !!this.config.rotina?.ativo,
+        acordar: this.config.rotina?.acordar,
+        dormir: this.config.rotina?.dormir,
         metaMin: this.config.estudo.metaMin,
         maxFalasPorDia: this.config.maxFalasPorDia,
       },
     };
   }
 }
-module.exports = { Cerebro, duracao, diaDe };
+module.exports = { Cerebro, duracao, diaDe, minutos };

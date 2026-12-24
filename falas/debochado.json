@@ -158,5 +158,25 @@
     "Primeiro dia de {ano} e você no PC. Começou coerente.",
     "Bom dia, {ano}. {nome}, a academia mandou lembrança.",
     "{ano} novinho em folha. Tenta não riscar."
-  ]
+  ],
+  "acordar": [
+    "Bom dia. Eu acordei, a vontade ainda não.",
+    "Acordei. Só mais cinco minutinhos... não? Tá.",
+    "Bom dia, {nome}. Sonhei que você fechava as abas do navegador."
+  ],
+  "boanoite": [
+    "Deu minha hora. Boa noite, não derruba nada.",
+    "Vou dormir. Você devia tentar, {nome}, dizem que é bom.",
+    "Desligando. Se for me cutucar, que seja importante."
+  ],
+  "acordado": ["Hã? Quê? Eu tava dormindo!", "Espero que o PC esteja pegando fogo.", "Me acordou pra isso, {nome}?"],
+  "sonhando": ["Zzz... não... essa aba não...", "Zzz... mais pra esquerda... zzz...", "Zzz... cinco estrelas... zzz..."],
+  "comer": ["Hora de comer. Não me julga.", "Tô comendo. Já comeu, {nome}?"],
+  "comer:cafe": ["Café. Não fala comigo até a xícara acabar.", "Café da manhã. O seu não conta se for só ar, {nome}."],
+  "comer:almoco": [
+    "Almoço! Levanta daí e vai comer também, {nome}.",
+    "Hora do almoço. Comida de verdade, tá? Salgadinho não é gente."
+  ],
+  "comer:lanche": ["Lanchinho. Não, não vou dividir.", "Hora do biscoito. Ou bolacha. Não vou entrar nessa briga."],
+  "comer:jantar": ["Jantar. Teclado não é prato, {nome}.", "Hora da janta. Vai comer antes que vire ceia."]
 }

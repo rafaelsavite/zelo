@@ -177,7 +177,7 @@ function abrirAjustes() {
   if (ajustes) return ajustes.focus();
   ajustes = new BrowserWindow({
     width: 400,
-    height: 545,
+    height: 720,
     resizable: false,
     autoHideMenuBar: true,
     title: 'Ajustes do Zelo',

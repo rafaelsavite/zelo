@@ -235,6 +235,9 @@
         <label>Máximo de falas por dia<input id="max" type="number" min="0" max="40" /></label>
         <label class="l"><input id="som" type="checkbox" />Som quando ele fala</label>
         <label class="l"><input id="reagir" type="checkbox" />Reagir aos programas que eu abro</label>
+        <label class="l"><input id="rotina" type="checkbox" />Ele dorme e come nos horários dele</label>
+        <label>Ele acorda às<input id="acordar" type="time" /></label>
+        <label>Ele dorme às<input id="dormir" type="time" /></label>
         <button value="ok">Salvar</button>
       </form>
     </dialog>
@@ -276,6 +279,7 @@
             return;
           }
           robo.humor(e.humor);
+          robo.rotina(e);
           $('jogo').textContent = tempo(e.hoje.jogoMin);
           $('estudo').textContent = tempo(e.hoje.estudoMin);
           const id = e.fala?.id;
@@ -292,7 +296,7 @@
               return x;
             }),
           );
-          if (e.ajustes.som && !primeiro && !['partida', 'obrigado', 'brincar', 'reacao'].includes(e.fala.tipo)) bip();
+          if (e.ajustes.som && !primeiro && !['partida', 'obrigado', 'brincar', 'reacao', 'rotina'].includes(e.fala.tipo)) bip();
         }
         const es = new EventSource('/api/eventos');
         es.addEventListener('estado', (m) => {
@@ -321,6 +325,9 @@
           $('max').value = a.maxFalasPorDia;
           $('som').checked = a.som;
           $('reagir').checked = a.reagir;
+          $('rotina').checked = a.rotina;
+          $('acordar').value = a.acordar;
+          $('dormir').value = a.dormir;
           ajustes ? $('dlg').show() : $('dlg').showModal();
         };
         $('form').onsubmit = async () => {
@@ -331,6 +338,9 @@
             maxFalasPorDia: +$('max').value,
             som: $('som').checked,
             reagir: $('reagir').checked,
+            rotina: $('rotina').checked,
+            acordar: $('acordar').value,
+            dormir: $('dormir').value,
           });
           if (ajustes) window.close();
         };

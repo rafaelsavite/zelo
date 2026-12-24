@@ -3,7 +3,7 @@
 O cérebro roda no PC. O corpo só mostra. Hoje o corpo é uma janela; um ESP32 com telinha seria outro.
 
 **Ouvir:** `GET http://127.0.0.1:4777/api/eventos` (Server-Sent Events)
-- `estado`: `{ humor, fala: { id, texto, botoes, tipo, gesto } | null, pose, emburrado, animado, atividade, hoje: { jogoMin, estudoMin, ativoMin, carinhos } }`
+- `estado`: `{ humor, fala: { id, texto, botoes, tipo, gesto } | null, pose, dormindo, comendo: { id, comida } | null, emburrado, animado, atividade, hoje: { jogoMin, estudoMin, ativoMin, carinhos } }`
 - `cursor`: `{ x, y }` em pixels de tela
 
 **Humores:** normal, feliz, triste, bravo, surpreso, sono, carente, carinho, foco

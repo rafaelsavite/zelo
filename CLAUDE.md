@@ -18,7 +18,8 @@ Quem abriu esta pasta provavelmente quer que você **configure o robô para ela*
 | `maxFalasPorDia`, `intervaloMinimoMin` | freio das falas espontâneas; lembretes e avisos não contam |
 | `reagir`, `maxReacoesPorDia` | liga as reações a programas, volta e "oi" do dia; limite separado do `maxFalasPorDia` |
 | `reacoes` | `{ "id": "lol", "processos": ["LeagueClientUx"], "titulos": [], "gesto": "danca", "pose": "" }` (`pose`: só `notebook`, por enquanto). Cada `id` precisa das falas `abrir:id` e `ficar:id` em `falas/*.json`. Gestos: acenar, danca, cambalhota, pular, espreguicar |
-| `horaDormir` | de que hora da madrugada em diante ele manda dormir (até as 5h) |
+| `horaDormir` | de que hora da madrugada em diante ele manda **a pessoa** dormir (até as 5h) |
+| `rotina` | o dia **dele**: `ativo`, `acordar` e `dormir` (`"HH:MM"`) e `refeicoes`: `{ "id": "almoco", "hora": "12:00", "comida": "prato" }` (`comida`: `prato`, `cafe` ou `biscoito`). Fala `comer:id`, ou `comer` se o `id` não tiver frase própria |
 
 Frases ficam em `falas/*.json`. Um arquivo novo ali vira uma personalidade nova: use as mesmas chaves dos existentes (`chave@momento` soma falas naquele momento: manha, tarde, noite, madrugada, fds, segunda, sexta, sabado, domingo, verao, outono, inverno, primavera, muito) e acrescente a opção em `web/index.html`.
 

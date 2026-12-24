@@ -119,5 +119,14 @@
     "Primeiro dia de {ano}! Vai ser um ano incrível, {nome}!",
     "Feliz {ano}! Já fez um pedido hoje?",
     "Um ano novinho só pra gente, {nome}!"
-  ]
+  ],
+  "acordar": ["Bom dia, {nome}! Dormi tão bem!", "Uaaah... acordei! Vamos ter um dia lindo?", "Bom dia! Sonhei com você!"],
+  "boanoite": ["Tô com soninho... boa noite, {nome}!", "Hora de nanar! Não dorme muito tarde, tá?", "Boa noite! Sonha comigo?"],
+  "acordado": ["Hã? Oi! Eu tava sonhando...", "Uaaah... já é de manhã?", "Oi, {nome}... aconteceu alguma coisa?"],
+  "sonhando": ["Zzz... que quentinho... zzz...", "Zzz... hihi... bola... zzz...", "Zzz... te adoro... zzz..."],
+  "comer": ["Hora de comer! Come comigo?", "Nham, nham! Já comeu, {nome}?"],
+  "comer:cafe": ["Café da manhã! Toma um comigo, {nome}?", "Hmm, cafezinho quentinho! Já tomou o seu?"],
+  "comer:almoco": ["Hora do almoço! Vamos comer juntos?", "Almocinho! Vai comer algo bem gostoso, {nome}!"],
+  "comer:lanche": ["Hora do lanchinho! Quer um pedaço?", "Biscoito! Pega uma frutinha pra você também?"],
+  "comer:jantar": ["Jantar! Já comeu, {nome}?", "Hora da jantinha! Descansa um pouquinho e vai comer, tá?"]
 }

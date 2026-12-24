@@ -254,6 +254,7 @@
             primeiro = !est;
           est = e;
           robo.humor(e.humor);
+          robo.rotina(e);
           raiz.classList.toggle('animado', !!e.animado);
           vida.animado = !!e.animado;
           if (e.pose) $('robo').dataset.pose = e.pose;
@@ -277,7 +278,7 @@
           if (e.fala.gesto) gesto(e.fala.gesto);
           if (e.fala.tipo === 'anonovo') robo.fogos(10);
           acordar();
-          if (e.ajustes.som && !primeiro && !['partida', 'obrigado', 'brincar', 'reacao'].includes(e.fala.tipo)) bip();
+          if (e.ajustes.som && !primeiro && !['partida', 'obrigado', 'brincar', 'reacao', 'rotina'].includes(e.fala.tipo)) bip();
         });
         robo.aoCarinho = () => mandar('carinho');
         // Gesto pedido de fora (uma fala, o menu). Não interrompe partida, jogo nem brincadeira.
@@ -289,6 +290,7 @@
         }
         function brincar() {
           if (est?.humor === 'foco') return;
+          if (est) est.dormindo = false; // o cérebro confirma já já; sem isto a bola sumiria antes
           acordar();
           vida.jogarBola(area());
           zelo.fala('brincar');
@@ -478,9 +480,9 @@
           const amb = {
             area: area(),
             mouse,
-            quieto: est?.humor === 'foco' || est?.atividade === 'ausente',
+            quieto: est?.humor === 'foco' || est?.atividade === 'ausente' || est?.dormindo,
             calmo: est?.atividade === 'jogo' || est?.atividade === 'estudo' || est?.emburrado,
-            ocupado: !!falando || !!emCima,
+            ocupado: !!falando || !!emCima || !!est?.comendo, // come sentado, sem passear
           };
           let r = Math.min(dt, 0.25);
           do {

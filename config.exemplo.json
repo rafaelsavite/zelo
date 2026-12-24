@@ -13,6 +13,17 @@
   "pausaCadaMin": 90,
   "carinhoCadaMin": 180,
   "horaDormir": 1,
+  "rotina": {
+    "ativo": true,
+    "acordar": "07:00",
+    "dormir": "23:30",
+    "refeicoes": [
+      { "id": "cafe", "hora": "08:00", "comida": "cafe" },
+      { "id": "almoco", "hora": "12:00", "comida": "prato" },
+      { "id": "lanche", "hora": "16:00", "comida": "biscoito" },
+      { "id": "jantar", "hora": "19:30", "comida": "prato" }
+    ]
+  },
   "estudo": {
     "ativo": true,
     "metaMin": 60,
